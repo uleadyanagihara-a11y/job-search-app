@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ApplicationLogo from '@/components/ApplicationLogo.vue';
 import Dropdown from '@/components/Dropdown.vue';
@@ -7,14 +7,19 @@ import DropdownLink from '@/components/DropdownLink.vue';
 import NavLink from '@/components/NavLink.vue';
 import ResponsiveNavLink from '@/components/ResponsiveNavLink.vue';
 import { useAuthStore } from '@/stores/auth';
+import { navigationItems as allNavigationItems } from '@/layouts/navigation';
 
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
-// desktop と responsive menu はこの一覧から描画し、片方だけに項目を足すことが無いようにする。
-// navigationItems は上段の navigation、settingsItems は user 名の dropdown（responsive では user 情報の下）に並べる。
-const navigationItems = [{ name: 'dashboard', label: 'ダッシュボード' }] as const;
+// navigationItems は上段の navigation（一覧と roles は ./navigation.ts）、settingsItems は user 名の dropdown
+// （responsive では user 情報の下）に並べる。
+const navigationItems = computed(() => {
+    const role = auth.user.value?.role;
+
+    return allNavigationItems.filter((item) => item.roles === undefined || (role !== undefined && item.roles.includes(role)));
+});
 const settingsItems = [{ name: 'profile', label: 'プロフィール' }] as const;
 
 function isActive(name: string): boolean {

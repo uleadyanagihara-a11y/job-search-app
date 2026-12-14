@@ -4,6 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Enums\Role;
 use App\Models\Company;
+use App\Models\SeekerProfile;
 use App\Models\User;
 use App\Notifications\EmailChangedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -90,6 +91,32 @@ class ProfileTest extends TestCase
         $response->assertJson(['code' => 'validation_failed']);
         $response->assertJsonValidationErrors('email');
         $this->assertNotSame($other->email, $user->refresh()->email);
+    }
+
+    public function test_email_taken_by_another_user_after_validation_gets_409(): void
+    {
+        Notification::fake();
+        $user = User::factory()->create();
+        $originalEmail = $user->email;
+        $originalName = $user->name;
+
+        // validation の unique の後に、同時の登録・招待の受諾で同じ email の user が先に commit した。
+        $this->interleaveAfterQuery(
+            'from `users` where `email`',
+            fn () => User::factory()->create(['email' => 'taken-later@example.com']),
+        );
+
+        $this->actingAs($user)->fromFrontend()->patchJson('/api/profile', [
+            'name' => 'Test User',
+            'email' => 'taken-later@example.com',
+            'current_password' => 'password',
+        ])->assertStatus(409)->assertJson(['code' => 'conflict']);
+
+        $user->refresh();
+        $this->assertSame($originalEmail, $user->email);
+        $this->assertSame($originalName, $user->name);
+        $this->assertNotNull($user->email_verified_at);
+        Notification::assertNothingSent();
     }
 
     public function test_profile_update_validates_input(): void
@@ -272,5 +299,16 @@ class ProfileTest extends TestCase
         $this->assertNull($user->fresh());
         $this->assertDatabaseMissing('company_members', ['user_id' => $user->id]);
         $this->assertDatabaseCount('company_members', 1);
+    }
+
+    public function test_deleting_a_seeker_also_deletes_their_seeker_profile(): void
+    {
+        $user = User::factory()->create();
+        $user->seekerProfile()->create(['self_pr' => 'よろしくお願いします。']);
+
+        $this->actingAs($user)->fromFrontend()->deleteJson('/api/profile', ['password' => 'password'])
+            ->assertNoContent();
+
+        $this->assertSame(0, SeekerProfile::query()->count());
     }
 }

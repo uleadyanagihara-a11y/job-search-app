@@ -556,23 +556,27 @@ route middlewareの実行順は、Kernelの`$middlewarePriority`による並べ�
 
 #### 5.5.2 endpoint別middleware
 
+この表は Phase 0 の認証・profile の endpoint と、業務 API に共通の middleware の型だけを載せる。M2 以降に足した個々の endpoint（招待の lookup・accept、求職者プロフィール、各業務 API）の middleware は `docs/domain-api-contract.md` を正とする（2026-11-21 追記）。
+検査は次の test が行う: 全 route の access・limiter 名と、`auth:sanctum` の route に `api.company.active` があること（logout を除く）は `ApiEndpointContractTest`、`api.session` を付けた route の middleware の順序は `EnsureApiSessionTest`、業務 API で `api.verified` が route binding より前に動くことは `SeekerProfileTest`。
+
 | endpoint | middleware |
 | --- | --- |
 | `POST /api/auth/register` | `throttle:auth.register`, `api.guest`, `api.session` |
 | `POST /api/auth/login` | `throttle:auth.login`, `api.guest`, `api.session` + `LoginRequest`のrate limit |
 | `POST /api/auth/forgot-password` | `api.guest`, `throttle:auth.forgot-password` |
 | `POST /api/auth/reset-password` | `api.guest`, `throttle:auth.reset-password` |
-| `GET /api/user` | `auth:sanctum` |
+| `GET /api/user` | `auth:sanctum`, `api.company.active` |
 | `POST /api/auth/logout` | `auth:sanctum`, `api.session` |
-| `POST /api/auth/email/verification-notification` | `auth:sanctum`, `throttle:auth.verification-notification` |
-| `POST /api/auth/confirm-password` | `auth:sanctum`, `throttle:auth.confirm-password`, `api.session` |
-| `GET/PATCH /api/profile` | `auth:sanctum` |
-| `PUT /api/profile/password` | `auth:sanctum`, `throttle:auth.confirm-password`。bodyの`current_password`を検証 |
-| `DELETE /api/profile` | `auth:sanctum`, `throttle:auth.confirm-password`, `api.session`。bodyの`password`を検証 |
-| verification必須の業務API | `auth:sanctum`, `api.verified` + Policy（§5.5.5） |
-| password再確認が必要な業務API | `auth:sanctum`, `api.verified`, `api.password.confirm` + Policy（§5.5.5） |
+| `POST /api/auth/email/verification-notification` | `auth:sanctum`, `api.company.active`, `throttle:auth.verification-notification` |
+| `POST /api/auth/confirm-password` | `auth:sanctum`, `api.company.active`, `throttle:auth.confirm-password`, `api.session` |
+| `GET /api/profile` | `auth:sanctum`, `api.company.active` |
+| `PATCH /api/profile` | `auth:sanctum`, `api.company.active`, `throttle:auth.confirm-password`（email を変えるとき body の `current_password` を検証。M2.2） |
+| `PUT /api/profile/password` | `auth:sanctum`, `api.company.active`, `throttle:auth.confirm-password`。bodyの`current_password`を検証 |
+| `DELETE /api/profile` | `auth:sanctum`, `api.company.active`, `throttle:auth.confirm-password`, `api.session`。bodyの`password`を検証 |
+| verification必須の業務API | `auth:sanctum`, `api.company.active`, `api.verified` + Policy（§5.5.5） |
+| password再確認が必要な業務API | `auth:sanctum`, `api.company.active`, `api.verified`, `api.password.confirm` + Policy（§5.5.5） |
 
-`throttle:<name>`は`AppServiceProvider`の`RateLimiter::for()`で定義する名前付きlimiterで、いずれも6回/分。guest専用endpointはIP単位、認証済みendpointはuser単位で数える。現在passwordを照合するendpoint（`confirm-password`、password更新、account削除）は`auth.confirm-password`を共有し、3 endpointの合計で6回/分に制限する（endpointを変えて現在passwordの試行回数を稼げないようにするため）。`throttle:6,1`はroute間で同じkey（user idまたはdomain|IP）を共有し、別endpointのrequestも同じ回数に合算されるため使わない。Inertia撤去までのWeb側POST（`register`/`login`/`forgot-password`/`reset-password`/`email/verification-notification`/`confirm-password`）と、Web側の`PUT /password`・`DELETE /profile`にも同じ名前のlimiterを付け、Web/APIのrequestを合算して数える（Web側が制限の抜け道にならないようにするため）。Web側で超過した場合は429の標準エラー画面になる。
+`throttle:<name>`は`AppServiceProvider`の`RateLimiter::for()`で定義する名前付きlimiterで、いずれも6回/分。guest専用endpointはIP単位、認証済みendpointはuser単位で数える。現在passwordを照合するendpoint（`confirm-password`、password更新、account削除、M2.2 以降は email 変更の`PATCH /api/profile`も）は`auth.confirm-password`を共有し、これらの合計で6回/分に制限する（endpointを変えて現在passwordの試行回数を稼げないようにするため）。`throttle:6,1`はroute間で同じkey（user idまたはdomain|IP）を共有し、別endpointのrequestも同じ回数に合算されるため使わない。Inertia撤去までのWeb側POST（`register`/`login`/`forgot-password`/`reset-password`/`email/verification-notification`/`confirm-password`）と、Web側の`PUT /password`・`DELETE /profile`にも同じ名前のlimiterを付け、Web/APIのrequestを合算して数える（Web側が制限の抜け道にならないようにするため）。Web側で超過した場合は429の標準エラー画面になる。
 
 loginは2段で制限する。`LoginRequest`がemail+IPの組ごとに失敗5回/分で止め（成功でリセット）、`throttle:auth.login`がIP単位で20回/分（成功も数える）で止める。前者だけではemailを変えて試す攻撃を防げないため後者を重ねる。email単位では数えない（第三者が他人のaccountを締め出せるため）。後者はIP共有環境（NAT等）を考慮して他endpointより緩くしている。どちらも超過時は`429 rate_limited`と`Retry-After`を返し、Vueのlogin画面が「アクセス回数が多すぎます」を表示する。APIはXHRのため、メール認証callback（§5.4）のような`302`＋`error=too-many-requests`のredirectは使わない。Inertia撤去までのWeb側`POST /login`は従来どおり`email`欄のvalidation errorで表示する。
 
@@ -659,10 +663,16 @@ framework exceptionは`bootstrap/app.php`の`withExceptions()`から同じ生成
 
 | 対象 | 権限がないとき | 実装方法 |
 | --- | --- | --- |
-| 非公開データ（他人の応募履歴、他人宛てのスカウトなど） | 原則`404 not_found`。存在しないIDと同じresponseにして存在を推測させない | userの関連から取得する（`$request->user()->applications()->findOrFail($id)`）、scoped binding、またはPolicyで`Response::denyAsNotFound()` |
-| 公開されている対象（公開中の求人など）への、権限のない操作（他社求人の編集など） | `403 forbidden` | Policyで`deny()`（または`false`） |
+| 持ち主が決まっているデータへの、持ち主以外の操作（他人の応募履歴、他社の求人の閲覧・編集・公開・終了など） | `404 not_found`。存在しないIDと同じresponseにして存在を推測させない。**対象が公開中でも同じ** | userの関連から取得する（`$request->user()->applications()->findOrFail($id)`）、scoped binding、またはPolicyで`Response::denyAsNotFound()` |
+| 存在が公開されている対象への、ロール違いの操作（企業担当者が求職者向けの公開求人の詳細を開くなど） | `403 forbidden` | Policyで`deny()`（または`false`） |
 
 どちらにするかはresourceごとに決め、該当するPolicyのabilityにコメントで明記する。`denyAsNotFound()`はLaravelが`404`の`HttpException`に変換するため、rendererで`not_found`になる。
+
+- 他社の求人の編集を、公開中なら`403`・下書きや終了なら`404`のように分けない（2026-11-19 決定）。分けると、IDを順に試すだけで`403`と`404`の違いから他社の非公開の求人のIDを見分けられる。持ち主かどうかの判定は公開状態より先に行い、持ち主でなければ一律`404`にする。
+- 持ち主が操作するrouteと、持ち主以外が公開中のものを見るrouteは分ける（例: 企業側の`/api/company/job-postings/{jobPosting}`と求職者側の`/api/job-postings/{jobPosting}`）。同じpathの中でロールによって条件を分けると、片方の条件が抜けやすい。
+- 同じresourceのability（`view`・`update`・公開・終了・削除など）は、持ち主の判定を1つのprivate methodにまとめて共有する（abilityごとに書くと1つだけ漏れる）。
+- Vue側でボタンやrouteを隠すのは表示のためだけで、認可にはならない。他社のIDを直接指定したrequestを拒否するのはこのPolicyだけ。
+- 同じロールの別のuser（企業担当者なら別の企業の担当者）が持ち主の resource を指定したときに`404`になり、DBが変わらないことは、`ApiEndpointContractTest`が`RESOURCE_SCOPES`に`owner`と書いたendpointすべてについて横断で検査する（path parameterのあるauth routeは宣言が必須）。endpointごとのtestでも同じことを確認する。
 
 ##### 業務ルールと認可を分離する
 
@@ -721,7 +731,7 @@ $middleware->prependToPriorityList(
 | --- | --- |
 | 未ログイン | `401 unauthenticated` |
 | メール未確認 | `403 email_unverified`（存在しないIDを指定した場合も`404`にならないこと） |
-| 他人のデータ | 非公開データは`404 not_found`（存在しないIDと同じresponse）、公開データへの権限のない操作は`403 forbidden`。DBが変更されていないこと |
+| 他人のデータ | 持ち主以外（同じロールの別のuser・別の企業の担当者）の操作は、公開中のものも`404 not_found`（存在しないIDと同じresponse。空bodyでも`422`より前）。DBが変更されていないこと |
 | 本人のデータ | `2xx`と期待するresponse body |
 | ロール違い（ロールで利用を制限するAPI） | `403 forbidden` |
 | 業務ルール違反 | `409 conflict`（入力値の不正は`422 validation_failed`） |
@@ -814,7 +824,7 @@ frontend script は `lint` = `eslint . --max-warnings=0`, `typecheck` = `vue-tsc
 
 アプリの情報はログインした user にだけ見せると決定した。未ログインで保護された画面を開いた場合は login（`?redirect=` に元の path）へ送る。
 
-- 公開する画面は guest 用の認証画面（login、register、forgot-password、reset-password）と not-found だけにする。旧 `/` の Welcome は移植せず、SPA の `/`（route 名 `home`）は `/dashboard` への redirect にする。未ログインなら dashboard の guard で login へ送られる。
+- 公開する画面は guest 用の認証画面（login、register、forgot-password、reset-password、M2 で足した招待の受諾 `/invitations/:token`）と not-found だけにする。旧 `/` の Welcome は移植せず、SPA の `/`（route 名 `home`）は `/dashboard` への redirect にする。未ログインなら dashboard の guard で login へ送られる。
 - router は default deny にする。`meta.access` を省略した route は `auth`（ログイン必須）として扱い、公開する route だけ `public`/`guest` を明示する。判定は `frontend/src/router/guards.ts` の `routeAccess()` に集約し、guard と 401 handler（`frontend/src/main.ts`）の両方が使う。
 - logout と account 削除の後は、auth store を破棄して `/` ではなく login へ送る（`/` は dashboard へ redirect し、さらに login へ送られて不要な `?redirect=/dashboard` が付くため）。
 - router guard は表示の振り分けだけを担う。データの保護は API の `auth:sanctum` が担うため、求人・応募などの業務 API も公開を明示的に決めたもの以外は `auth:sanctum` を付ける。

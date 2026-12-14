@@ -14,6 +14,22 @@ export interface User {
     company_id: number | null;
 }
 
+/** docs/domain-api-contract.md M2.3「求職者プロフィール」。行が無ければ全 field が null。 */
+export interface SeekerProfile {
+    /** 都道府県の JIS 番号（1〜47）。`src/constants/prefectures.ts` */
+    desired_prefecture: number | null;
+    desired_job_type: string | null;
+    self_pr: string | null;
+    updated_at: string | null;
+}
+
+/** POST /api/company-invitations/lookup の data。 */
+export interface InvitationSummary {
+    company_name: string;
+    email: string;
+    expires_at: string;
+}
+
 export type ValidationErrors = Record<string, string[]>;
 
 export interface ApiErrorBody {
@@ -50,6 +66,35 @@ export function isUser(value: unknown): value is User {
 
 function isNullableString(value: unknown): value is string | null {
     return value === null || typeof value === 'string';
+}
+
+export function isSeekerProfile(value: unknown): value is SeekerProfile {
+    return (
+        isRecord(value) &&
+        // JIS の都道府県番号（1〜47。docs/domain-api-contract.md M2.0）。範囲外だと select に一致する option が無い。
+        (value.desired_prefecture === null ||
+            (typeof value.desired_prefecture === 'number' &&
+                Number.isInteger(value.desired_prefecture) &&
+                value.desired_prefecture >= 1 &&
+                value.desired_prefecture <= 47)) &&
+        isNullableString(value.desired_job_type) &&
+        isNullableString(value.self_pr) &&
+        isNullableString(value.updated_at)
+    );
+}
+
+export function isSeekerProfileResponse(value: unknown): value is { data: SeekerProfile } {
+    return isRecord(value) && isSeekerProfile(value.data);
+}
+
+export function isInvitationSummaryResponse(value: unknown): value is { data: InvitationSummary } {
+    return (
+        isRecord(value) &&
+        isRecord(value.data) &&
+        typeof value.data.company_name === 'string' &&
+        typeof value.data.email === 'string' &&
+        typeof value.data.expires_at === 'string'
+    );
 }
 
 function isValidationErrors(value: unknown): value is ValidationErrors {

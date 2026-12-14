@@ -1,6 +1,6 @@
 # Job Search App
 
-Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求人検索アプリケーションです。現在はアカウントまわりの機能（ユーザー登録、ログイン・ログアウト、メール確認、パスワード再設定・再確認、プロフィール編集、パスワード変更、アカウント削除）を、APIとSPAの画面の両方で備えています。求人・応募の機能は未実装で、MVPの設計とスケジュールは[`docs/domain-design.md`](docs/domain-design.md)にあります。
+Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求人検索アプリケーションです。現在はアカウントまわりの機能（ユーザー登録、ログイン・ログアウト、メール確認、パスワード再設定・再確認、プロフィール編集、パスワード変更、アカウント削除）と、ロール（求職者・企業担当者）、運営による企業の作成・招待・停止、求職者プロフィールを、APIとSPAの画面の両方で備えています（M2）。求人・応募の機能は未実装で、MVPの設計とスケジュールは[`docs/domain-design.md`](docs/domain-design.md)にあります。
 
 ローカル開発環境にはLaravel Sailを使用します。ホスト側にPHP、Composer、Node.js、npmを個別にインストールする必要はありません。Sailの準備完了後は、PHP、Artisan、Composerを必ず`./vendor/bin/sail`経由で、`frontend/`のnpmをComposeの`frontend` service経由で実行してください。
 
@@ -22,11 +22,13 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 | ファイル | 内容 |
 | --- | --- |
 | [`docs/domain-design.md`](docs/domain-design.md) | 求人・応募ドメインのMVP設計とスケジュール（Milestone） |
-| [`docs/domain-api-contract.md`](docs/domain-api-contract.md) | 業務 API の契約（Milestone ごと。M2 は確定） |
+| [`docs/domain-api-contract.md`](docs/domain-api-contract.md) | 業務 API の契約（Milestone ごと。M2 は実装済み） |
 | [`docs/inertia-removal-migration.md`](docs/inertia-removal-migration.md) | Inertia から SPA + API への移行の経緯、API 契約、テスト方針 |
 | [`docs/phase0-api-contract.md`](docs/phase0-api-contract.md) | 移行の Phase 0 で確定した API 契約（path・status・error schema・認証方式）の記録 |
 | [`docs/accepted-vulnerabilities.md`](docs/accepted-vulnerabilities.md) | 許容している npm audit の advisory と再評価の手順、CI の実行制限 |
-| [`CLAUDE.md`](CLAUDE.md) | 開発環境・CI・依存更新の運用ルール（Claude Code 向けだが人が読んでもよい） |
+| [`docs/development.md`](docs/development.md) | Docker の起動・復旧・環境更新、DB/タイムゾーン、CI・依存更新の運用 |
+| [`CLAUDE.md`](CLAUDE.md) | 最重要ルールとコマンド（Claude Code 向けだが人が読んでもよい） |
+| [`.claude/rules/`](.claude/rules/) | Laravel（`laravel.md`）と SPA（`frontend.md`）のコーディング規約 |
 
 ## 前提条件
 
@@ -296,7 +298,7 @@ docker compose rm -sf laravel.e2e nginx-e2e
 ```
 
 - `test` profile の`frontend-e2e`（`mcr.microsoft.com/playwright`、`@playwright/test`と同じ version）が、E2E 専用の`nginx-e2e`経由で`http://localhost`を開きます。Vite は開発用の`frontend` serviceを共有します。
-- Laravel は E2E 専用の`laravel.e2e`で、DB は`testing_e2e`です。開発用 DB（`job_search_app`）とPHPUnit用の`testing`は更新しません。`laravel.e2e`は起動のたびに`migrate:fresh`するため、実行後に`docker compose rm -sf laravel.e2e nginx-e2e`で消しておくと、次回は空のDBから始まります。
+- Laravel は E2E 専用の`laravel.e2e`で、DB は`testing_e2e`です。開発用 DB（`job_search_app`）とPHPUnit用の`testing`は更新しません。`laravel.e2e`は起動のたびに`migrate:fresh`と`E2eSeeder`（ロールごとの user、停止中の企業、招待メール）を実行するため、実行後に`docker compose rm -sf laravel.e2e nginx-e2e`で消しておくと、次回は初期データから始まります。招待は 1 回しか使えないため、消さずに 2 回目を実行すると`invitation.spec.ts`が失敗します。
 - `laravel.e2e`と`nginx-e2e`は`sail stop` / `sail down`の対象外です（`test` profileのため）。残っていると`sail down`がnetworkを削除できません。
 - 失敗時の trace / screenshot は`frontend/test-results/`、HTML レポートは`frontend/playwright-report/`に出力されます。
 - Playwright を上げるときは、`frontend/package.json`の`@playwright/test`と`compose.yaml`の`frontend-e2e`の image tag を同時に変えます（Dependabot は対象外にしています）。CI の E2E job は両者が違うと失敗します。

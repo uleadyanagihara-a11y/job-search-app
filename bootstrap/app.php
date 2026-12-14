@@ -4,6 +4,7 @@ use App\Http\Middleware\Api\EnsureApiEmailIsVerified;
 use App\Http\Middleware\Api\EnsureApiGuest;
 use App\Http\Middleware\Api\EnsureApiPasswordIsConfirmed;
 use App\Http\Middleware\Api\EnsureApiSession;
+use App\Http\Middleware\Api\EnsureCompanyIsActive;
 use App\Http\Middleware\ThrottleEmailVerificationCallback;
 use App\Support\Api\ApiExceptionRenderer;
 use App\Support\FrontendUrl;
@@ -13,6 +14,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Exceptions\InvalidSignatureException;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Middleware\ValidateSignature;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -55,7 +57,23 @@ return Application::configure(basePath: dirname(__DIR__))
             prepend: ThrottleEmailVerificationCallback::class,
         );
 
+        // 業務 API は「ログイン確認 → メール確認 → route binding → Policy」の順で評価する（§5.5.5）。
+        // api.verified は priority 一覧に無く binding より後に回るため、binding の直前に入れる。
+        // これが無いと、未確認の user に存在しない ID で 404 を返し、resource の有無を知らせてしまう。
+        $middleware->prependToPriorityList(
+            before: SubstituteBindings::class,
+            prepend: EnsureApiEmailIsVerified::class,
+        );
+
+        // 停止中の企業の担当者は、メール確認・route binding より前に締め出す（docs/domain-api-contract.md M2.4）。
+        // priority 一覧に無いと最後に回り、binding の 404 や未確認の 403 を先に返してしまう。
+        $middleware->prependToPriorityList(
+            before: EnsureApiEmailIsVerified::class,
+            prepend: EnsureCompanyIsActive::class,
+        );
+
         $middleware->alias([
+            'api.company.active' => EnsureCompanyIsActive::class,
             'api.guest' => EnsureApiGuest::class,
             'api.verified' => EnsureApiEmailIsVerified::class,
             'api.password.confirm' => EnsureApiPasswordIsConfirmed::class,

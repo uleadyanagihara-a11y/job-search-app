@@ -10,7 +10,7 @@ export function routeAccess(route: Pick<RouteLocation, 'meta'>): NonNullable<Rou
 }
 
 /**
- * 旧 Laravel の `guest` / `auth` / `verified` middleware に相当する画面遷移の判定。
+ * 旧 Laravel の `guest` / `auth` / `verified` middleware に相当する画面遷移の判定と、`meta.roles` による振り分け。
  * API 側でも同じ判定をするため、ここは表示の振り分けだけを担う。
  */
 export async function authGuard(to: RouteLocationNormalized): Promise<boolean | RouteLocationRaw> {
@@ -22,6 +22,12 @@ export async function authGuard(to: RouteLocationNormalized): Promise<boolean | 
     } catch {
         // 認証状態が分からない間は public 画面だけ表示する。App.vue が loadError を表示する。
         return access === 'public';
+    }
+
+    // 所属企業の停止で logout された直後は、どの画面へ行こうとしても停止の旨を出す login へ送る
+    // （docs/domain-api-contract.md M2.2）。起動時の GET /api/user で分かった場合も、ここで送る。
+    if (auth.takeCompanySuspended() && !(to.name === 'login' && to.query.company_suspended === '1')) {
+        return { name: 'login', query: { company_suspended: '1' } };
     }
 
     const user = auth.user.value;
@@ -36,6 +42,12 @@ export async function authGuard(to: RouteLocationNormalized): Promise<boolean | 
 
     if (to.meta.verified && !auth.isVerified.value) {
         return { name: 'verification.notice' };
+    }
+
+    // ロールが合わない画面は dashboard へ送る（表示の振り分けだけ。データは API の Policy が守る）。
+    // アプリ内の push から来ても、入れない画面を履歴に残さないよう replace にする（docs/domain-api-contract.md M2.6）。
+    if (user !== null && to.meta.roles !== undefined && !to.meta.roles.includes(user.role)) {
+        return { name: 'dashboard', replace: true };
     }
 
     // メール認証 callback の失敗（`?error=`。§5.4）は認証済みでも表示する。
