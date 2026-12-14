@@ -103,9 +103,15 @@ describe('LoginView', () => {
     });
 
     it('reset-password から history state で渡された message を表示する', async () => {
-        const { wrapper } = await mountAt(LoginView, { name: 'login', state: { status: 'パスワードをリセットしました。' } });
+        const previousState: unknown = window.history.state;
+        window.history.replaceState({ status: 'パスワードをリセットしました。' }, '');
+        try {
+            const { wrapper } = await mountAt(LoginView, '/login');
 
-        expect(wrapper.get('[role="status"]').text()).toBe('パスワードをリセットしました。');
+            expect(wrapper.get('[role="status"]').text()).toBe('パスワードをリセットしました。');
+        } finally {
+            window.history.replaceState(previousState, '');
+        }
     });
 
     it('?verification_required=1 ならメール確認のためのログインを促す', async () => {

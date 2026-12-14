@@ -35,9 +35,11 @@ describe('ResetPasswordView', () => {
             password_confirmation: 'N3w-Passw0rd!',
         });
         // token/email を含まない /login へ、reset URL の history entry を残さない replace で移動する
-        expect(replace).toHaveBeenCalledOnce();
+        expect(replace).toHaveBeenCalledExactlyOnceWith({
+            name: 'login',
+            state: { status: 'パスワードをリセットしました。' },
+        });
         expect(router.currentRoute.value.fullPath).toBe('/login');
-        expect(router.options.history.state.status).toBe('パスワードをリセットしました。');
     });
 
     it('無効な token の 422（errors.token）は form の上に表示し、password を空に戻す', async () => {
