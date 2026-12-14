@@ -26,12 +26,9 @@ const { data, errors, error, processing, submit, reset } = useApiForm(
     { fieldsWithoutError: ['remember'] },
 );
 
-// 旧 props の `status`（flash）は、reset-password 成功時に router の history state で受け取る（§5.2）。
-const passwordResetStatus = (() => {
-    const status: unknown = router.options.history.state.status;
-
-    return typeof status === 'string' ? status : null;
-})();
+// reset-password 成功時に、現在の履歴エントリから通知を受け取る（§5.2）。
+const resetStatus: unknown = window.history.state?.status;
+const passwordResetStatus = typeof resetStatus === 'string' ? resetStatus : null;
 
 // 未ログインでメール認証リンクを開くと、Laravel の callback がここへ送る（§5.4）。
 const verificationRequired = computed(() => route.query.verification_required === '1');
