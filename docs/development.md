@@ -104,6 +104,8 @@ Vue SPA（経緯と API 契約は `docs/inertia-removal-migration.md`）。Sail 
 - **runner の OS**: `ubuntu-latest` ではなく `ubuntu-26.04` に固定している（`latest` は GitHub 側の移行で黙って OS が変わるため）。
   次の Ubuntu LTS の runner が GA になったら、各 job の `runs-on` をまとめて上げる。
 
+<a name="6-ci"></a>
+
 ## 6. CI（GitHub Actions）
 
 `.github/workflows/ci.yml` で Pint / Composer audit / npm audit（`frontend/`、許容リスト照合）/ Laravel テスト（MySQL 8.4 + Redis）/ `frontend/` の lint・typecheck・unit test・build / E2E（Playwright）を実行する。
@@ -187,3 +189,13 @@ minor・patch はエコシステムごとに 1 PR にまとめ、major は個別
 - 防げるのは「うっかり実行」まで。コンテナはプロジェクトを mount しているので、`sail artisan tinker` などで `.env` を読むことはできる。そのため、本番の認証情報はこのマシンの `.env` に置かない。
 - Sandbox（Bash の隔離）は使っていない。作業がほぼ docker・sail 経由で、docker socket に届かせるには対象外（`excludedCommands`）にするしかなく、守れる範囲がほとんど残らないため。
 - hook を変えたら、典型的なコマンドで ask / 素通りを確かめる（hook に JSON を標準入力で渡し、出力が ask の JSON か空かを見る）。
+
+## 10. Codex のレビューと権限
+
+Codex は `AGENTS.md` を入口にして、Laravel・SPA の規約とレビュー観点を Claude Code と共有する。`.codex/` と `.agents/` はこのリポジトリの `.gitignore` の対象で、設定はローカルに置く。
+
+- 開発は `job-search-dev` プロファイル。通常のワークスペース編集を許可し、秘密ファイルを保護する。権限プロファイルを使う場合は、個人設定の旧 `sandbox_mode` や `--sandbox` と併用しない。管理者が指定した権限がある場合はそれに従う。
+- レビューは別のローカルセッションで `codex -c 'default_permissions="job-search-review"' -a never` を使う。レビューに書き込み権限は不要。レビュアーだけにサンドボックスを指定しても親セッションの権限が適用される。
+- コミット前は対象をステージし、読み取り専用セッションで `php-reviewer`・`frontend-reviewer` の該当する方に「ステージ済みコミット用レビュー」を依頼する。変更が両方にあれば並行で依頼できる。hook は完了時に差分の照合用ハッシュを `.codex/review-state/` に記録する。ステージ済み差分が変わると `git commit` 前に再レビューの確認が出る。コミットには引き続きユーザーの明示承認が必要。
+- ローカルのプロジェクト設定を有効にするには、信頼済みプロジェクトで新しいセッションを開き、CLI の `/hooks` またはアプリの Hooks 設定から内容を確認して承認する。ルールとhookは直接のツール呼び出しを検査する。Docker・Sail の広いサンドボックス外承認が個人設定や管理ポリシーにある場合は、設定元で必要なコマンドに絞る。
+- 学習用の `$learn-review` と `$learning-status` は明示的に呼び出す。手順と学習記録は既存の `.claude/skills/`・`.claude/learning/` を利用する。
