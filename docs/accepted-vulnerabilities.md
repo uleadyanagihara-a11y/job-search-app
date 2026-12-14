@@ -8,16 +8,18 @@ Composer（`composer audit`）には許容の仕組みを置いていない。ad
 
 ## 許容中
 
-### 2026-11-05: @vue/test-utils の依存（minimatch / glob）
+### @vue/test-utils の依存（minimatch / glob）
 
 #### 対象
 
 | advisory | 深刻度 | package（現在の版） | 経路 | 修正版 |
 | --- | --- | --- | --- | --- |
 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)（`**/../` を含む glob pattern の前処理で globParts が増幅し、CPU・メモリを消費する DoS） | moderate | `minimatch@10.2.6` | `@vue/test-utils` → `js-beautify@2.0.3` → `editorconfig@3.0.2` / `glob` → `minimatch` | `11.0.1`（ただし依存元が `^10.2.x` / `~10.2.4` を要求） |
-| [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)（`AbortSignal` で中断した walk が裏で走査を続ける） | moderate | `glob@13.0.6` | `@vue/test-utils` → `js-beautify@2.0.3` → `glob` | `14.0.2`（ただし `js-beautify` が `^13.0.6` を要求） |
+| [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)（除外パターンの波括弧展開に上限が適用されない） | moderate | `glob@13.0.7` | `@vue/test-utils` → `js-beautify@2.0.3` → `glob` | `14.0.5` より新しい修正版 |
+| [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)（特定のパスで絶対パスの除外パターンが適用されない） | moderate | `glob@13.0.7` | `@vue/test-utils` → `js-beautify@2.0.3` → `glob` | `14.0.5` より新しい修正版 |
+| [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)（エスケープした文字列が意図と異なる範囲に一致する） | moderate | `minimatch@10.2.6` | `@vue/test-utils` → `js-beautify@2.0.3` → `editorconfig@3.0.2` / `glob` → `minimatch` | `11.0.8` 以上 |
 
-`npm audit` では複数件と表示されるが、上の 2 advisory が依存の連鎖で数えられているだけである。
+既存の `GHSA-g3hv-75wg-m249` は 2026-11-05、残る3件は 2026-12-14 から許容する。
 
 2026-11-16 に `eslint@10.15.0`・`@eslint/config-array@0.23.6` が `minimatch@^11.0.5` に対応したため、
 lockfile を更新し、この経路は `minimatch@11.0.8` になって解消した（`package.json` の範囲内の更新）。
@@ -25,9 +27,8 @@ lockfile を更新し、この経路は `minimatch@11.0.8` になって解消し
 2026-11-19 に `typescript-eslint@8.73.0`（`typescript-estree` が `minimatch@^11.0.1`）が公開されたため、
 `typescript-eslint` を `^8.73.0` に上げ、この経路は `minimatch@11.0.9` になって解消した。
 
-2026-11-19 時点で、残りの依存元の最新版（`js-beautify@2.0.3`（`editorconfig@^3`・`glob@^13.0.6`））は修正版を受け付けない。`editorconfig@4.0.1` は `minimatch@~11.0.5` に対応済みで、
-`js-beautify` がこれに上がれば `editorconfig` 経由の経路も解消する。`npm audit` が示す修正手段（`fixAvailable`）は
-`@vue/test-utils@2.4.11` への、今より古い版へのダウングレードだけである。
+2026-12-14 時点で、`@vue/test-utils` の最新版 `2.6.0` も `js-beautify@^2.0.0` を使う。最新版 `js-beautify@2.0.3` は `editorconfig@^3.0.2` と `glob@^13.0.6` を要求するため、`minimatch@11` を使う `editorconfig@4.0.3` や修正済みの `glob@15.0.3` を選べない。
+`npm audit` の `fixAvailable` は `@vue/test-utils@2.4.11` へのダウングレードのみ。`js-beautify` またはその依存元が対応したら、既存の4件を再評価する。
 
 #### 決定
 
@@ -36,10 +37,8 @@ lockfile を更新し、この経路は `minimatch@11.0.8` になって解消し
 
 #### 許容する理由
 
-- **devDependencies だけで、配信物に入らない。** `npm audit --omit=dev` は 0 件。component テスト（Vue Test Utils の HTML 整形）でだけ動く。
-- **pattern と走査対象は自前のもの。** `minimatch` に渡るのは `.editorconfig` の section 名、`js-beautify` の設定探索で、すべてリポジトリ内のファイルである。
-  `glob` の `AbortSignal` は使っていない（`js-beautify` も中断しない）ので、中断後に走査が続く問題は起きない。
-- **影響は DoS に限られる。** 悪意のある pattern を入れられるのはリポジトリにコードを書ける者だけで、その者は lint・テストの中で任意のコードを実行できるため、この脆弱性で新たにできることは増えない。
+- **devDependencies だけで、配信物に入らない。** 2026-12-14 の `npm audit --omit=dev` は 0 件だった。
+- **アプリは `js-beautify` のコマンドを実行しない。** Vue Test Utils はコンポーネントテストで HTML 整形用の API を使う。該当する `glob` と `editorconfig` は `js-beautify` のコマンド側から参照される。外部入力はファイル探索やパターンに渡さない。
 
 #### 前提（崩れたら再評価する）
 
@@ -48,6 +47,9 @@ lockfile を更新し、この経路は `minimatch@11.0.8` になって解消し
 3. 下記「CI の実行制限」を守る。
 
 ## 解消済み
+
+- **2026-12-14: [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)（`@vue/test-utils` → `js-beautify` → `glob`）。**
+  `glob` を `13.0.6` から `13.0.7` に更新した後の監査で、この advisory が出なくなったため許容リストから削除した。
 
 - **2026-10-22〜2026-11-05: [GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf)（`postcss-selector-parser@6.1.5`、`tailwindcss@3.4.19` 経由）。**
   flat selector の解析が二乗の計算量になる CPU exhaustion（moderate）。修正版は `7.1.6` だけで、`tailwindcss` / `postcss-nested` が `^6` を要求するため許容していた。
@@ -75,6 +77,8 @@ GitHub のリポジトリ設定でも、外部からの PR の workflow 実行�
   **Send write tokens to workflows from pull requests** と **Send secrets to workflows from pull requests** を無効のままにする。
 
 ## 再評価の条件と手順
+
+毎週月曜 9:00 JST の `main` の CI で、npm audit が利用可能な修正手段を検出したか、許容済みの advisory を検出しなくなった場合は、リポジトリ所有者を担当者にした再確認 Issue を作る。同じ件名の Issue が開いている間は追加しない。
 
 CI の `npm audit (frontend/)` job（PR・main への push・毎週月曜 9:00 JST の schedule で実行）は次の場合に失敗する。
 
