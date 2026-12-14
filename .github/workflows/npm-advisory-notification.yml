@@ -1,0 +1,58 @@
+name: npm advisory notification
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: read
+  issues: write
+
+concurrency:
+  group: npm-advisory-notification
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    name: Notify about npm advisory changes
+    # 定期実行の main の CI ログだけを参照する。PR からは Issue を作れない。
+    if: >-
+      github.event.workflow_run.event == 'schedule' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == github.event.repository.default_branch &&
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Create an issue if an accepted advisory needs review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id }}
+          CI_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          job_id=$(gh api "repos/$GH_REPO/actions/runs/$CI_RUN_ID/attempts/$CI_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name == "npm audit (frontend/)" and .conclusion == "failure") | .id')
+          if [[ -z "$job_id" ]]; then
+            exit 0
+          fi
+
+          log="$RUNNER_TEMP/npm-audit.log"
+          gh api "repos/$GH_REPO/actions/jobs/$job_id/logs" > "$log"
+          if ! grep -Eq '修正手段が公開された:|許容済みの advisory が出なくなった:' "$log"; then
+            exit 0
+          fi
+
+          title='[npm audit] 許容中の脆弱性を再確認'
+          open_titles=$(gh issue list --state open --search "in:title \"$title\"" --json title --jq '.[].title')
+          if grep -Fxq -- "$title" <<< "$open_titles"; then
+            exit 0
+          fi
+
+          gh issue create --title "$title" --assignee "$REPO_OWNER" --body "週次の npm audit が修正手段の公開または許容済み advisory の解消を検出しました。
+
+          [npm audit のログ](https://github.com/$GH_REPO/actions/runs/$CI_RUN_ID/job/$job_id)
+
+          修正を取り込めるか確認し、解消した advisory を許容リストと運用文書から整理してください。"

@@ -1,15 +1,25 @@
 {
     "$comment": "許容した npm audit の advisory。理由と再評価の条件は docs/accepted-vulnerabilities.md。scripts/check-npm-audit.mjs が照合する。",
     "advisories": {
-        "GHSA-3g3m-2fjr-6pw4": {
-            "package": "glob@13.0.6",
-            "path": "@vue/test-utils > js-beautify@2.0.3 > glob",
-            "acceptedOn": "2026-11-05"
-        },
         "GHSA-g3hv-75wg-m249": {
             "package": "minimatch@10.2.6",
             "path": "@vue/test-utils > js-beautify > (editorconfig@3.0.2 | glob) > minimatch",
             "acceptedOn": "2026-11-05"
+        },
+        "GHSA-qxr8-q827-836c": {
+            "package": "glob@13.0.7",
+            "path": "@vue/test-utils > js-beautify@2.0.3 > glob",
+            "acceptedOn": "2026-12-14"
+        },
+        "GHSA-c6wh-w8c3-cv3g": {
+            "package": "glob@13.0.7",
+            "path": "@vue/test-utils > js-beautify@2.0.3 > glob",
+            "acceptedOn": "2026-12-14"
+        },
+        "GHSA-c859-jr93-m5j4": {
+            "package": "minimatch@10.2.6",
+            "path": "@vue/test-utils > js-beautify > (editorconfig@3.0.2 | glob) > minimatch",
+            "acceptedOn": "2026-12-14"
         }
     }
 }
