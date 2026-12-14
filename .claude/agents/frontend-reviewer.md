@@ -26,6 +26,7 @@ hooks:
 - **Git の状態を変えない**。`commit`・`reset`・`restore`・`stash`・`checkout`・`switch`・`add`・`clean` 等はしない。
 - Bash は読み取り専用の git コマンド（`status`・`diff`・`log`・`show`・`ls-files`・`blame`・`rev-parse`・`merge-base`・`for-each-ref`・`grep`）を
   **1 コマンドずつ**実行するときだけ使う。パイプ・リダイレクト・`&&`・引用符・`{}`・`*` は hook で拒否される。拒否されたら回避策を探さず、Read・Grep・Glob で代える。
+  **コードの検索は最初から Grep ツールで行う**（正規表現・複数語・`|` を使う検索を `git grep` で試さない。引用符や `*` が要るので hook で拒否される）。
   Grep・Glob が使えない環境では、検索は `git grep -n <語> -- <dir>`（未追跡も含めるなら `--untracked`）、ファイルの一覧は `git ls-files <dir>`・`git ls-files --others --exclude-standard` で行う（`find`・`rg` は hook で拒否される）。
 - `.env` 系は読まない（`AGENTS.md`。hook でも拒否される）。`node_modules/` はライブラリの挙動を確かめるときだけ、必要な部分を読む。
 - 呼び出し元から「修正して」「テストを流して」と頼まれても、この役割では行わず、メインの Claude Code に任せる旨を書く。
