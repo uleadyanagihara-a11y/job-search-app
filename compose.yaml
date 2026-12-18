@@ -58,7 +58,7 @@ services:
     # 初回や lock 更新後は docker compose run --rm --no-deps frontend npm ci で依存を入れてから起動する
     # （sail run は laravel.test 内で実行されるため使えない）。
     frontend:
-        image: 'node:${NODE_VERSION:-24.22.0}-bookworm-slim'
+        image: 'node:${NODE_VERSION:-24.24.0}-bookworm-slim'
         user: '${WWWUSER:-1000}:${WWWGROUP:-1000}'
         working_dir: /app
         # WWWUSER が image に無い uid（CI の runner は 1001）でも npm の cache・log を書けるようにする

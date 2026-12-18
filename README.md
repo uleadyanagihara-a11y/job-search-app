@@ -9,7 +9,7 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 - Laravel 13
 - PHP 8.5（Sailランタイム）
 - Laravel Sanctum（Cookie + CSRFによるSPA認証）
-- Vue 3 / TypeScript / Vue Router / Vite 8（`frontend/`、Node 24.22.0）
+- Vue 3 / TypeScript / Vue Router / Vite 8（`frontend/`、Node 24.24.0）
 - Tailwind CSS 4（`@tailwindcss/vite`）
 - Vitest + Vue Test Utils（unit/component/router）、Playwright（E2E）
 - Nginx 1.28.0
@@ -68,7 +68,7 @@ APP_URL=http://localhost:8080
 FRONTEND_URL=http://localhost:8080
 APP_PORT=8080
 SANCTUM_STATEFUL_DOMAINS=localhost:8080
-NODE_VERSION=24.22.0
+NODE_VERSION=24.24.0
 APP_TIMEZONE=Asia/Tokyo
 
 WWWUSER=1000
