@@ -12,7 +12,7 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 - Vue 3 / TypeScript / Vue Router / Vite 8（`frontend/`、Node 24.22.0）
 - Tailwind CSS 4（`@tailwindcss/vite`）
 - Vitest + Vue Test Utils（unit/component/router）、Playwright（E2E）
-- Nginx 1.28.0
+- Nginx 1.30.9
 - MySQL 8.4.11
 - Redis 8.10.0
 - Mailpit 1.30.6
@@ -77,7 +77,7 @@ WWWGROUP=1000
 MYSQL_VERSION=8.4.11
 REDIS_VERSION=8.10.0-alpine
 MAILPIT_VERSION=v1.30.6
-NGINX_VERSION=1.28.0-alpine
+NGINX_VERSION=1.30.9-alpine
 
 DB_CONNECTION=mysql
 DB_HOST=mysql
