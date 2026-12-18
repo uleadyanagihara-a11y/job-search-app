@@ -12,7 +12,7 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 - Vue 3 / TypeScript / Vue Router / Vite 8（`frontend/`、Node 24.22.0）
 - Tailwind CSS 4（`@tailwindcss/vite`）
 - Vitest + Vue Test Utils（unit/component/router）、Playwright（E2E）
-- Nginx 1.28.0
+- Nginx 1.30.9
 - MySQL 8.4.11
 - Redis 8.10.0
 - Mailpit 1.30.6
@@ -27,7 +27,7 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 | [`docs/phase0-api-contract.md`](docs/phase0-api-contract.md) | 移行の Phase 0 で確定した API 契約（path・status・error schema・認証方式）の記録 |
 | [`docs/accepted-vulnerabilities.md`](docs/accepted-vulnerabilities.md) | 許容している npm audit の advisory と再評価の手順、CI の実行制限 |
 | [`docs/development.md`](docs/development.md) | Docker の起動・復旧・環境更新、DB/タイムゾーン、CI・依存更新の運用 |
-| [`docs/software-maintenance-plan.md`](docs/software-maintenance-plan.md) | 更新管理・セキュリティ・開発支援ツールの検討工程（A〜L）、時間見積もり、既存スケジュールへの影響。恒久導入は未決定 |
+| [`docs/software-maintenance-plan.md`](docs/software-maintenance-plan.md) | 更新管理・セキュリティ・開発支援ツールの検討工程（A〜L）、時間見積もりの案。M6 の前まで見送り（2026-12-18） |
 | [`docs/development-retrospectives.md`](docs/development-retrospectives.md) | 開発で詰まった経緯、対応、今後の改善事項 |
 | [`CLAUDE.md`](CLAUDE.md) | 最重要ルールとコマンド（Claude Code 向けだが人が読んでもよい） |
 | [`.claude/rules/`](.claude/rules/) | Laravel（`laravel.md`）と SPA（`frontend.md`）のコーディング規約 |
@@ -79,7 +79,7 @@ WWWGROUP=1000
 MYSQL_VERSION=8.4.11
 REDIS_VERSION=8.10.0-alpine
 MAILPIT_VERSION=v1.30.6
-NGINX_VERSION=1.28.0-alpine
+NGINX_VERSION=1.30.9-alpine
 
 DB_CONNECTION=mysql
 DB_HOST=mysql
