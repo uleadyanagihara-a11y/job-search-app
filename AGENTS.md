@@ -20,6 +20,8 @@
 ## Review before proposing a commit
 
 - For API contract changes or implementations of a contracted endpoint, run the relevant tests first. Then ask `php-reviewer` to review Laravel changes and `frontend-reviewer` to review SPA changes. Use both in parallel when both areas change.
+- At the start of a session, run `git branch -r --contains HEAD` (after `git fetch` if network access is available; otherwise say the remote refs may be stale). If the current branch is already merged into `origin/main` and has uncommitted changes, tell the user before continuing.
+- Codex's project permission profiles disable network access and cannot reach the Docker socket; approving an escalated command does not lift this. If a GitHub, website, or Docker command fails for this reason, do not retry it. Report what remains unverified so it can be handed to Claude Code. See [Codex permissions](docs/development.md#10-codex-のレビューと権限).
 - In Codex, run reviewers in a separate read-only session or with a read-only permission profile selected for the whole review session. Subagents inherit the parent session's permissions. Do not delegate from a write-enabled session when read-only enforcement is required.
 - Review the exact diff to be committed. Before proposing the commit, verify it still matches the reviewed diff, address findings and re-review affected changes, or explain to the user why a finding was left open. If an independent review cannot run, disclose it and request the user's decision before proposing the commit.
 

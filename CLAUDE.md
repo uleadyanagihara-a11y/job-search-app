@@ -51,3 +51,4 @@ Laravel は API とメール認証 callback だけを持ち、画面は持たな
 - 環境が動かないときの復旧・設定変更の反映方法は `docs/development.md`。
 - AI が Vitest を実行するときは `docker compose run --rm --no-deps -e NO_COLOR=1 frontend npm run test:run -- --reporter=agent`（失敗の内容・件数・終了コードは同じで、成功したファイルの一覧を省く）。全件の一覧が要るときは `--reporter=agent` を外す。
 - 状況確認は `git status -sb`・`git log --oneline`・`git diff --stat`・`docker compose ps --format 'table {{.Service}}\t{{.Status}}'` から始める。レビュー・変更内容の確認では差分を省略しない。
+  別の AI（Codex 等）の作業を引き継ぐときは、`git fetch` の後に `git branch -r --contains HEAD` で今の branch がマージ済みでないかも確かめる（マージ済みの branch に未コミットの変更が載っていたら、`origin/main` から branch を切り直してから続ける）。
