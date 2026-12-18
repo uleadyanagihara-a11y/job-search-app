@@ -157,7 +157,7 @@ CI が落ちた変更を main に入れないのは、CI ではなく GitHub の
 
 | 種類 | いつ上げるか | 進め方 | 気づく手段 |
 | --- | --- | --- | --- |
-| 脆弱性の修正 | 曜日を待たず、数日以内 | 該当パッケージだけを、直る最小の版へ上げる。直せない npm の advisory は理由を書いて許容する（`docs/accepted-vulnerabilities.md`） | CI の audit job（PR・main への push・月曜。6 節）。GitHub の Dependabot alerts / security updates を有効にすると、advisory の公開時に修正 PR が作られる（2026-12-18 時点では無効） |
+| 脆弱性の修正 | 曜日を待たず、数日以内 | 該当パッケージだけを、直る最小の版へ上げる。直せない npm の advisory は理由を書いて許容する（`docs/accepted-vulnerabilities.md`） | CI の audit job（PR・main への push・月曜。6 節）。GitHub の Dependabot alerts / security updates（2026-12-18 に有効化。Settings → Advanced Security）が、advisory の公開時に alert と修正 PR を作る |
 | patch・minor | 週 1 回 | Dependabot のグループ PR を、CI が通ったらマージする | Dependabot（月曜） |
 | major | 1 件ずつ、Milestone の切れ目に。サポート終了の前には済ませる | リリースノートと移行ガイドを読んでから、個別の PR で上げる。出たばかりの `x.0.0` は、脆弱性の修正でなければ数週間待ってよい | Dependabot の個別 PR |
 | サーバーソフト（nginx・PHP・Node.js・Redis・MySQL） | 系列内の patch は早めに。系列の切替はサポート終了の前に | サポート中の系列（LTS・安定系列）に留まり、最新の系列は追わない。互換確認の範囲が違うものは PR を分ける（手順は 5 節） | 週次の Issue（8 節） |
