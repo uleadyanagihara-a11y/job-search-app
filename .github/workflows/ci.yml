@@ -86,7 +86,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: '24.22.0'
+          node-version: '24.24.0'
 
       # package-lock.json だけを見るので node_modules は不要（npm ci しない＝依存の install script も動かない）。
       # 許容済みの advisory（audit-accepted.json）以外が出たとき、修正版が公開されたときに落ちる。
@@ -192,7 +192,7 @@ jobs:
       # compose.yaml の frontend service（node:${NODE_VERSION}-bookworm-slim）と同じ Node
       - uses: actions/setup-node@v7
         with:
-          node-version: '24.22.0'
+          node-version: '24.24.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
