@@ -147,6 +147,25 @@ CI が落ちた変更を main に入れないのは、CI ではなく GitHub の
 
 ## 7. 依存更新（Dependabot）
 
+### 方針: 種類ごとに上げる速さを決める
+
+「全部すぐ上げる」でも「動いているから上げない」でもなく、次の 3 つを組み合わせる。
+
+- **版は固定する。** composer・npm は lock（`composer.lock`・`frontend/package-lock.json`）、サーバーソフトは `compose.yaml` の image tag で正確な版を指定する（PHP だけは 8.5 系列の指定と CI の下限検査。5 節）。自分で変えない限り版は動かない。
+- **更新は小さく頻繁に入れる。** ためると 1 回の変更が大きくなり、壊れたときに原因を絞れない。
+- **上げてよいかは CI で判断する。** テスト・build・E2E が通れば入れる。通らなければ、落ちた箇所から原因を調べる。
+
+| 種類 | いつ上げるか | 進め方 | 気づく手段 |
+| --- | --- | --- | --- |
+| 脆弱性の修正 | 曜日を待たず、数日以内 | 該当パッケージだけを、直る最小の版へ上げる。直せない npm の advisory は理由を書いて許容する（`docs/accepted-vulnerabilities.md`） | CI の audit job（PR・main への push・月曜。6 節）。GitHub の Dependabot alerts / security updates（2026-12-18 に有効化。Settings → Advanced Security）が、advisory の公開時に alert と修正 PR を作る |
+| patch・minor | 週 1 回 | Dependabot のグループ PR を、CI が通ったらマージする | Dependabot（月曜） |
+| major | 1 件ずつ、Milestone の切れ目に。サポート終了の前には済ませる | リリースノートと移行ガイドを読んでから、個別の PR で上げる。出たばかりの `x.0.0` は、脆弱性の修正でなければ数週間待ってよい | Dependabot の個別 PR |
+| サーバーソフト（nginx・PHP・Node.js・Redis・MySQL） | 系列内の patch は早めに。系列の切替はサポート終了の前に | サポート中の系列（LTS・安定系列）に留まり、最新の系列は追わない。互換確認の範囲が違うものは PR を分ける（手順は 5 節） | 週次の Issue（8 節） |
+
+- 更新ツールの置き換え（Renovate 等）や追加のスキャナの比較は、本番構成を決める M6 の前まで見送る（2026-12-18 の判断。1 人開発・本番公開前の段階では上の運用で足りる）。
+
+### Dependabot の設定と運用
+
 `.github/dependabot.yml` で composer（ルート）/ npm（`frontend/`）/ GitHub Actions を毎週月曜 9:00（JST）に確認し、更新 PR を作る。
 minor・patch はエコシステムごとに 1 PR にまとめ、major は個別 PR。
 
