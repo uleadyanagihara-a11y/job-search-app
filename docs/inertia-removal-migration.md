@@ -26,7 +26,7 @@
 13. SPA router は Vue Router 4、unit/component test は Vitest + Vue Test Utils 2 + jsdom、Nginx 経由の E2E/UI 回帰 test は Playwright を使う。package と Playwright browser image の追加は、正確な version/peer dependency/diff を提示して承認を得てから行う。
 14. 初期 frontend CI は ESLint、`vue-tsc --build`、Vitest、production build、Playwright をすべて必須とする。いずれかが失敗/未実行なら移行完了としない。
 15. 新 SPA は最初から TypeScript strict mode で作る。旧 `resources/js` は JavaScript のまま維持し、`frontend/` へ画面/component を移植する単位で完全に型付けする。TypeScript 化と同時に Tailwind CSS 4 化等の別の技術移行は行わない。
-16. frontend の Node image は `node:24.<patch>-bookworm-slim` で固定する（現在 `node:24.22.0-bookworm-slim` / npm 11.19.1）。`node:24`, `node:24-bookworm-slim`, `node:24.<minor>-bookworm-slim` のような実行時に patch が変わる tag は使わない。当初は Node 22 としていたが、Node 22 は 2027-04-30 に EOL となり、Sail と既存 CI が既に Node 24 のため、新規の `frontend/` は最初から Node 24 LTS とする。
+16. frontend の Node image は `node:24.<patch>-bookworm-slim` で固定する（現在 `node:24.24.0-bookworm-slim` / npm 11.21.3）。`node:24`, `node:24-bookworm-slim`, `node:24.<minor>-bookworm-slim` のような実行時に patch が変わる tag は使わない。当初は Node 22 としていたが、Node 22 は 2027-04-30 に EOL となり、Sail と既存 CI が既に Node 24 のため、新規の `frontend/` は最初から Node 24 LTS とする。
 17. CI 製品は Phase 1–4 のローカル実装を妨げないため Phase 4 完了まで保留できるが、Phase 5 着手前に確定する。repository が GitHub 管理の場合は GitHub Actions を第一候補とし、それまでは CI 製品に依存しない command/artifact 契約を維持する。
 
 ## 2. 現状の構成
@@ -192,7 +192,7 @@ Laravel と Vite の両 upstream に `Host`, `X-Forwarded-For`, `X-Forwarded-Hos
 `compose.yaml` に専用 `frontend` service を追加し、Vite 8 に対応する `node:24.<patch>-bookworm-slim` を使用する。Vitest、Playwright 等を追加する際も、採用 version の `engines`/peer dependency がこの patch を満たすことを確認する。
 
 ```dotenv
-NODE_VERSION=24.22.0
+NODE_VERSION=24.24.0
 ```
 
 ```yaml
@@ -200,7 +200,7 @@ frontend:
     image: 'node:${NODE_VERSION}-bookworm-slim'
 ```
 
-`NODE_VERSION` は `.env.example` と CI で同じ値を使い、`frontend/package.json` の `engines.node` は選定 version 以上 25 未満を許可する（`>=24.22.0 <25`）。image に同梱される npm の正確な version は `packageManager: "npm@<version>"` に記録する。`.npmrc` の `engine-strict=true` で Node 不一致をエラーにし、CI で `node --version` と `npm --version` を出力/検査する。container 起動時に npm を自動更新せず、dependency は `package-lock.json` + `npm ci` で再現する。
+`NODE_VERSION` は `.env.example` と CI で同じ値を使い、`frontend/package.json` の `engines.node` は選定 version 以上 25 未満を許可する（`>=24.24.0 <25`）。image に同梱される npm の正確な version は `packageManager: "npm@<version>"` に記録する。`.npmrc` の `engine-strict=true` で Node 不一致をエラーにし、CI で `node --version` と `npm --version` を出力/検査する。container 起動時に npm を自動更新せず、dependency は `package-lock.json` + `npm ci` で再現する。
 
 `bookworm-slim` に curl/wget が存在することに依存せず、frontend healthcheck は Node の `fetch()` を使う。Playwright は browser 依存を含む専用 image を別途固定し、frontend の Node image へ browser/package を追加しない。
 
@@ -953,7 +953,7 @@ Tailwind CSS 4 化は Phase 0–7 と 10 章の完了判定に含めない。SPA
 | --- | --- |
 | 新規 | `frontend/index.html`, `frontend/public`, `frontend/src/assets`, `frontend/src/assets/fonts`, `frontend/vite.config.ts`, `frontend/vitest.config.ts`, `frontend/playwright.config.ts`, `frontend/tsconfig.json`, `frontend/tsconfig.app.json`, `frontend/tsconfig.node.json`, `frontend/env.d.ts`, `frontend/eslint.config.js`, `frontend/postcss.config.js`, `frontend/tailwind.config.js`, `frontend/src/main.ts`, router, API client, auth store/composable, API form composable, route guard, unit/component/router/E2E tests |
 | package | `frontend/package.json`, `frontend/package-lock.json`。Vue Router 4、TypeScript/`vue-tsc`、ESLint/Vue/TypeScript plugin、Vitest、Vue Test Utils 2、jsdom、Playwright、Tailwind CSS 3/PostCSS/Autoprefixer/forms plugin を含め、`@tailwindcss/vite` は含めない。新規 package の追加は承認後に実施 |
-| Node runtime | `node:24.22.0-bookworm-slim`。正確な patch を `.env.example` の `NODE_VERSION`、Compose、CI、`package.json` engines で一致させ、起動後に Node/npm version を検証 |
+| Node runtime | `node:24.24.0-bookworm-slim`。正確な patch を `.env.example` の `NODE_VERSION`、Compose、CI、`package.json` engines で一致させ、起動後に Node/npm version を検証 |
 | 設定移管 | ルート `jsconfig.json` の alias を新 SPA の `tsconfig*.json` と `vite.config.ts` に再定義し、`ziggy-js` は移さない。ルート `tailwind.config.js`, `postcss.config.js` も新 SPA 用に再定義する。`@/*` は `frontend/src/*`、Tailwind content は `frontend/index.html` と `frontend/src` だけを対象とする |
 | CSS/font 移管 | `resources/css/app.css` を `frontend/src/assets/app.css` へ移植し、`frontend/src/main.ts` から import。`app.blade.php` の Bunny Fonts 参照は移さず、Figtree WOFF2/license と `@font-face` に置き換える |
 | TypeScript 移植 | `resources/js/Layouts`, `resources/js/Components`, `resources/js/Pages` は旧配置では JavaScript のまま維持。`frontend/src` へ画面単位で移植するときに `.ts`/`<script setup lang="ts">` 化し、Inertia API を外す |

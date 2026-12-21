@@ -19,7 +19,7 @@ git はホストでネイティブに動く（Sail は不要）。
 ## 2. SPA（`frontend/`）の環境
 
 Vue SPA（経緯と API 契約は `docs/inertia-removal-migration.md`）。Sail の Node とは独立しており、
-**Compose の `frontend` service（`node:${NODE_VERSION}-bookworm-slim`、現在 24.22.0 / npm 11.19.1）でだけ npm を実行する**。
+**Compose の `frontend` service（`node:${NODE_VERSION}-bookworm-slim`、現在 24.24.0 / npm 11.21.3）でだけ npm を実行する**。
 `sail run` は `laravel.test` 内で実行されてしまうため、ここは `docker compose run` を使う。
 
 | 目的 | コマンド |
