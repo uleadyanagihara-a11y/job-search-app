@@ -13,8 +13,8 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 - Tailwind CSS 4（`@tailwindcss/vite`）
 - Vitest + Vue Test Utils（unit/component/router）、Playwright（E2E）
 - Nginx 1.30.9
-- MySQL 8.4.11
-- Redis 8.10.0
+- MySQL 8.4.13.1
+- Redis 8.10.5
 - Mailpit 1.30.6
 
 ## ドキュメント
@@ -76,8 +76,8 @@ APP_TIMEZONE=Asia/Tokyo
 WWWUSER=1000
 WWWGROUP=1000
 
-MYSQL_VERSION=8.4.11
-REDIS_VERSION=8.10.0-alpine
+MYSQL_VERSION=8.4.13.1
+REDIS_VERSION=8.10.5-alpine
 MAILPIT_VERSION=v1.30.6
 NGINX_VERSION=1.30.9-alpine
 

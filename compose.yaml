@@ -166,7 +166,7 @@ services:
             nginx-e2e:
                 condition: service_healthy
     mysql:
-        image: 'mysql:${MYSQL_VERSION:-8.4.11}'
+        image: 'mysql:${MYSQL_VERSION:-8.4.13.1}'
         # サーバ起動フラグ。永続ボリュームの有無に関係なく毎回適用される
         # （initdb スクリプトと違い datadir 初期化とは無関係）。
         # 変更を反映するにはコンテナ再作成（./vendor/bin/sail up -d）が必要。restart では不可。
@@ -195,7 +195,7 @@ services:
             retries: 10
             start_period: 30s
     redis:
-        image: 'redis:${REDIS_VERSION:-8.10.0-alpine}'
+        image: 'redis:${REDIS_VERSION:-8.10.5-alpine}'
         ports:
             - '${FORWARD_REDIS_PORT:-6379}:6379'
         volumes:

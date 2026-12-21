@@ -122,7 +122,7 @@ jobs:
     services:
       # RedisVerificationTest が実際の Redis に接続する（compose.yaml と同じタグ）
       redis:
-        image: redis:8.10.0-alpine
+        image: redis:8.10.5-alpine
         ports:
           - 6379:6379
         options: >-
@@ -144,7 +144,7 @@ jobs:
             -e MYSQL_DATABASE=testing \
             -e MYSQL_USER=sail \
             -e MYSQL_PASSWORD=password \
-            mysql:8.4.11 \
+            mysql:8.4.13.1 \
             --default-time-zone=+09:00 \
             --character-set-server=utf8mb4 \
             --collation-server=utf8mb4_0900_ai_ci
