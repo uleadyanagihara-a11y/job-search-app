@@ -23,7 +23,7 @@ permissions:
 env:
   # setup-php は 8.5 系の最新を入れるが、パッチ版は固定できないため下限を検査する。
   # PHP 本体のセキュリティリリースが出たら、ローカルの Sail イメージ再ビルドと合わせてここを上げる。
-  PHP_MIN_VERSION: '8.5.12'
+  PHP_MIN_VERSION: '8.5.14'
 
 # runs-on は ubuntu-latest ではなく版を固定する（ubuntu-latest は GitHub 側の都合で OS が切り替わるため）。
 # runs-on では env を参照できないので、上げるときは各 job の runs-on をまとめて変える。
