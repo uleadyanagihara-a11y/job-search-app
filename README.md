@@ -27,6 +27,8 @@ Laravel（API）とVue 3 + TypeScriptのSPA（`frontend/`）で構成した求�
 | [`docs/phase0-api-contract.md`](docs/phase0-api-contract.md) | 移行の Phase 0 で確定した API 契約（path・status・error schema・認証方式）の記録 |
 | [`docs/accepted-vulnerabilities.md`](docs/accepted-vulnerabilities.md) | 許容している npm audit の advisory と再評価の手順、CI の実行制限 |
 | [`docs/development.md`](docs/development.md) | Docker の起動・復旧・環境更新、DB/タイムゾーン、CI・依存更新の運用 |
+| [`docs/software-maintenance-plan.md`](docs/software-maintenance-plan.md) | 更新管理・セキュリティ・開発支援ツールの検討工程（A〜L）、時間見積もりの案。M6 の前まで見送り（2026-12-18） |
+| [`docs/development-retrospectives.md`](docs/development-retrospectives.md) | 開発で詰まった経緯、対応、今後の改善事項 |
 | [`CLAUDE.md`](CLAUDE.md) | 最重要ルールとコマンド（Claude Code 向けだが人が読んでもよい） |
 | [`.claude/rules/`](.claude/rules/) | Laravel（`laravel.md`）と SPA（`frontend.md`）のコーディング規約 |
 

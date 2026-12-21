@@ -214,6 +214,9 @@ minor・patch はエコシステムごとに 1 PR にまとめ、major は個別
 Codex は `AGENTS.md` を入口にして、Laravel・SPA の規約とレビュー観点を Claude Code と共有する。`.codex/` と `.agents/` はこのリポジトリの `.gitignore` の対象で、設定はローカルに置く。
 
 - 開発は `job-search-dev` プロファイル。通常のワークスペース編集を許可し、秘密ファイルを保護する。権限プロファイルを使う場合は、個人設定の旧 `sandbox_mode` や `--sandbox` と併用しない。管理者が指定した権限がある場合はそれに従う。
+- `job-search-dev`・`job-search-review` はどちらも `network.enabled = false` で、Docker のソケットにも書き込めない。**コマンドごとのサンドボックス外承認（`require_escalated`）を承認しても、この制限は外れない**（2026-12-15 に `curl https://api.github.com/...` が名前解決に失敗、`docker ps` が socket の権限で失敗した）。
+  GitHub（Issue・PR・CI）・公式の advisory・リリース情報の確認と、Docker・Sail を使うテストは Claude Code で行う。Codex でこれらが失敗したら同じコマンドを再試行せず、未確認のまま残した項目をユーザーに伝えて引き継ぐ。
+  Codex に通信を許すプロファイルを作る場合は、接続先と期間を決めてユーザーの承認を得る（`AGENTS.md` の Network and dependencies）。
 - レビューは別のローカルセッションで `codex -c 'default_permissions="job-search-review"' -a never` を使う。レビューに書き込み権限は不要。レビュアーだけにサンドボックスを指定しても親セッションの権限が適用される。
 - コミット前は対象をステージし、読み取り専用セッションで `php-reviewer`・`frontend-reviewer` の該当する方に「ステージ済みコミット用レビュー」を依頼する。変更が両方にあれば並行で依頼できる。hook は完了時に差分の照合用ハッシュを `.codex/review-state/` に記録する。ステージ済み差分が変わると `git commit` 前に再レビューの確認が出る。コミットには引き続きユーザーの明示承認が必要。
 - ローカルのプロジェクト設定を有効にするには、信頼済みプロジェクトで新しいセッションを開き、CLI の `/hooks` またはアプリの Hooks 設定から内容を確認して承認する。ルールとhookは直接のツール呼び出しを検査する。Docker・Sail の広いサンドボックス外承認が個人設定や管理ポリシーにある場合は、設定元で必要なコマンドに絞る。
