@@ -16,10 +16,11 @@ Composer（`composer audit`）には許容の仕組みを置いていない。ad
 | --- | --- | --- | --- | --- |
 | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)（`**/../` を含む glob pattern の前処理で globParts が増幅し、CPU・メモリを消費する DoS） | moderate | `minimatch@10.2.6` | `@vue/test-utils` → `js-beautify@2.0.3` → `editorconfig@3.0.2` / `glob` → `minimatch` | `11.0.1`（ただし依存元が `^10.2.x` / `~10.2.4` を要求） |
 | [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c)（除外パターンの波括弧展開に上限が適用されない） | moderate | `glob@13.0.7` | `@vue/test-utils` → `js-beautify@2.0.3` → `glob` | `14.0.5` より新しい修正版 |
-| [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)（特定のパスで絶対パスの除外パターンが適用されない） | moderate | `glob@13.0.7` | `@vue/test-utils` → `js-beautify@2.0.3` → `glob` | `14.0.5` より新しい修正版 |
 | [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)（エスケープした文字列が意図と異なる範囲に一致する） | moderate | `minimatch@10.2.6` | `@vue/test-utils` → `js-beautify@2.0.3` → `editorconfig@3.0.2` / `glob` → `minimatch` | `11.0.8` 以上 |
 
-既存の `GHSA-g3hv-75wg-m249` は 2026-11-05、残る3件は 2026-12-14 から許容する。
+既存の `GHSA-g3hv-75wg-m249` は 2026-11-05、残る2件は 2026-12-14 から許容する。
+
+2026-12-22 の `npm ci` は間接的に影響を受けるパッケージを含めて moderate 5件と表示した。`npm run audit:check` は advisory の ID ごとに照合し、検出したのは上表の3件だけだった。
 
 2026-11-16 に `eslint@10.15.0`・`@eslint/config-array@0.23.6` が `minimatch@^11.0.5` に対応したため、
 lockfile を更新し、この経路は `minimatch@11.0.8` になって解消した（`package.json` の範囲内の更新）。
@@ -28,7 +29,7 @@ lockfile を更新し、この経路は `minimatch@11.0.8` になって解消し
 `typescript-eslint` を `^8.73.0` に上げ、この経路は `minimatch@11.0.9` になって解消した。
 
 2026-12-14 時点で、`@vue/test-utils` の最新版 `2.6.0` も `js-beautify@^2.0.0` を使う。最新版 `js-beautify@2.0.3` は `editorconfig@^3.0.2` と `glob@^13.0.6` を要求するため、`minimatch@11` を使う `editorconfig@4.0.3` や修正済みの `glob@15.0.3` を選べない。
-`npm audit` の `fixAvailable` は `@vue/test-utils@2.4.11` へのダウングレードのみ。`js-beautify` またはその依存元が対応したら、既存の4件を再評価する。
+`npm audit` の `fixAvailable` は `@vue/test-utils@2.4.11` へのダウングレードのみ。`js-beautify` またはその依存元が対応したら、許容中の3件を再評価する。
 
 #### 決定
 
@@ -47,6 +48,10 @@ lockfile を更新し、この経路は `minimatch@11.0.8` になって解消し
 3. 下記「CI の実行制限」を守る。
 
 ## 解消済み
+
+- **2026-12-14〜2026-12-22 [GHSA-c6wh-w8c3-cv3g](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g)（`@vue/test-utils` → `js-beautify` → `glob@13.0.7`）。**
+  特定のパスで絶対パスの除外パターンが適用されない問題。[影響範囲の訂正](https://github.com/github/advisory-database/commit/bd105e83f10eb20594dcc7c9d05e64b8aeeeb2ce)で対象が `>=14.0.0 <14.0.6` になり、`13.0.7` は対象外となった。
+  [12月22日の監査](https://github.com/uleadyanagihara-a11y/job-search-app/actions/runs/50955303564/job/157304489530)で検出されなくなったため、`glob` の版は変えずにこの1件を許容リストから外した。
 
 - **2026-12-14: [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4)（`@vue/test-utils` → `js-beautify` → `glob`）。**
   `glob` を `13.0.6` から `13.0.7` に更新した後の監査で、この advisory が出なくなったため許容リストから削除した。

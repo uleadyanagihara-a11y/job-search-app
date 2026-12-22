@@ -121,19 +121,21 @@ PR・main への push に加え、毎週月曜 9:00 JST の schedule でも走�
 
 ### main の保護（GitHub の ruleset）
 
-CI が落ちた変更を main に入れないのは、CI ではなく GitHub の ruleset `protect-main`（Settings → Rules → Rulesets）が担う。CI は結果を出すだけで、ruleset が無いと赤のままマージできる。
+GitHub の [`protect-main`](https://github.com/uleadyanagihara-a11y/job-search-app/rules/25614357) で次の保護を設定する。CI が実行されても、必須チェックに登録していない項目の失敗ではマージを止められない。設定の目標と適用中のルールは下の手順で照合する。
 
-| ルール | 設定 |
+2026-12-22 に下表の6項目を必須にし、GitHub Actions の実際のジョブ名と照合した。削除禁止・強制 push 禁止は維持した。この時点で、PR 自体を必須にするルールは `protect-main` に含まれていない。
+
+| ルール | 設定目標 |
 | --- | --- |
 | Restrict deletions / Block force pushes | 有効 |
 | Require a pull request before merging | 有効。承認数は 0（1 人開発で自分の PR をマージするため。直接 push を止めるのが目的） |
-| Require status checks to pass | `Pint`・`Composer audit`・`npm audit (frontend/)`・`Laravel tests (MySQL)`・`Frontend (frontend/)`・`E2E (Playwright)` |
+| Require status checks to pass | GitHub Actions の `Pint`・`Composer audit`・`npm audit (frontend/)`・`Laravel tests (MySQL)`・`Frontend (frontend/)`・`E2E (Playwright)` |
 | Bypass list | 空（admin も CI を迂回しない） |
 
 - 必須チェックは `ci.yml` の job の `name` で照合する。**job の `name` を変える・job を足すときは、同じ PR で ruleset の必須チェックも直す**（古い名前を待ち続けてマージできなくなる。新しい job は足さないと必須にならない）。
 - 必須にする job に `if:` や `paths:` を付けない（skip されると必須チェックが pending のまま残る）。
-- audit も必須にしている。新しい advisory で無関係の PR が止まるが、上の Composer audit と同じく意図どおり（直すか、npm audit なら許容リストに理由を書いて足す）。
-- 設定は公開 API で確認できる: `curl -s https://api.github.com/repos/uleadyanagihara-a11y/job-search-app/rules/branches/main`（`pull_request` と `required_status_checks` が出ること）。
+- audit も必須にする。新しい advisory で無関係の PR が止まった場合も、修正するか、npm audit なら許容の理由を記録する。必須チェックを設定しても、以前に成功した監査が自動で再実行されるわけではない。
+- 適用状況は `gh api repos/uleadyanagihara-a11y/job-search-app/rules/branches/main` で確認する。`required_status_checks` の `parameters.required_status_checks` に上の6件があることを照合する。PR を必須にする `pull_request` は別のルールとして確認する。
 
 ### E2E job
 
