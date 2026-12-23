@@ -240,7 +240,7 @@ MVP 後の優先度は、お気に入り → 担当者の招待画面 → 選考
 | M1.6 | 11/23〜11/27 | 日本語化（「14. 日本語化」）（完了） |
 | M2 | 11/30〜12/11 | 求職者プロフィールの編集画面、複数ロールの E2E helper、M2 の最後に CLAUDE.md のコーディング規約の追記、`users.role`、`companies`・`company_members`・招待（artisan、招待受諾画面）、`seeker_profiles`、最初の Policy、`api.verified` の priority 変更、ロールによる画面の振り分け、`/api/user` への `role` の追加、企業の停止、E2E 用 seeder、開発用 seeder（`DatabaseSeeder`。以降の Milestone で求人・応募・メッセージを足していく）（完了） |
 | — | 12/14〜12/22 | サーバーソフトの更新（Node.js 24.24・nginx 1.30、Redis・PHP・MySQL のパッチ更新。Issue #70・#71・#76・#89・#90。`docs/development.md` 5 節・8 節） |
-| M2.5 | 12/23〜12/25、1/05〜1/08 | デザイン素材の選定（Login と求人一覧の 2 画面で試作して比較。年内）と、既存画面への適用（年明け）（「12. デザイン」） |
+| M2.5 | 12/23〜12/25、1/05〜1/08 | デザイン素材の選定（Login と求人一覧の 2 画面で試作して比較。年内。12/23 に daisyUI に決定）と、既存画面への適用（年明け）（「12. デザイン」） |
 | — | 12/28〜1/04 | 年末年始 |
 | M3 | 1/11〜1/22 | 企業の求人管理と企業情報の編集（API・画面） |
 | M4 | 1/25〜2/05 | 求職者の求人検索・一覧・詳細 |
@@ -317,8 +317,47 @@ M2.5 では daisyUI・shadcn-vue・HyperUI の 3 候補で、ログインと求�
 - 採用した素材は、M2.5 のうちに既存の画面（認証・profile・求職者プロフィール・招待受諾）と `frontend/src/components/` の部品に適用する。M3 以降の画面は最初から素材で作る。
 - 開閉などの動きは既存の Vue 部品（`Dropdown`、`Modal` など）に任せ、素材の独自 JS（Flowbite・Preline の素の JS など）は入れない。素材の HTML を移すときも、既存の部品が付けている `aria` 属性を残し、role・label とキーボード操作を確認する。
 - 独自の CSS を持ち Tailwind の preflight とぶつかりやすい UI ライブラリ（Vuetify、Quasar など）は採らない。
-- 取り込んだ素材は、出典・version・ライセンスを記録する（記録先は採用時に決める）。有料版の無料サンプル、Figma Community のファイル、写真・イラストは、ライセンスを個別に確認する。
+- 取り込んだ素材は、出典・version・ライセンスを記録する（記録先は下の「選定の結果」）。有料版の無料サンプル、Figma Community のファイル、写真・イラストは、ライセンスを個別に確認する。
 - 日本語は web フォントを使わず、OS 標準の日本語フォント（`system-ui`、Hiragino Sans、Meiryo 等の fallback の指定）で表示する（**決定**）。日本語の web フォントは数 MB になり初回表示が遅くなるため。素材の見た目のためにどうしても使う場合は、`unicode-range` で分割したものに限る。
+
+### 選定の結果（2026-12-23）
+
+**決定**: 素材は daisyUI を採用する。見た目は daisyUI に付属の theme `corporate`（青、角の丸み 0.25rem、線 1px、影なし）を元にする。
+
+| 項目 | 内容 |
+| --- | --- |
+| 出典 | https://daisyui.com （npm の `daisyui`） |
+| version | 5.8.3（試作で使った版。適用時に最新の 5 系を確認する） |
+| ライセンス | MIT |
+| 取り込み方 | Tailwind CSS の plugin（`app.css` の `@plugin 'daisyui'`）。devDependency で、JS は持たない |
+
+3 候補を同じ token・同じ配置で試作して比べた結果（試作前の同じ画面との差。本番用 build の gzip 後）:
+
+| 候補 | 追加する依存 | CSS | JS | 既存の test | ユーザーメニューのキーボード操作 |
+| --- | --- | --- | --- | --- | --- |
+| HyperUI | なし | +0.17 kB | +0.26 kB | そのまま通る | 既存と同じ（下の 3 点が不足） |
+| daisyUI | 1（`daisyui`） | +7.34 kB | −0.02 kB | そのまま通る | 既存と同じ |
+| shadcn-vue（見た目だけ当てる） | 5（`cn`・`class-variance-authority`・`reka-ui`・`@vueuse/core`・`@lucide/vue`。lock では 26 package） | +1.16 kB | +15.28 kB | Vitest に `test.deps.optimizer` の設定を足せば通る（無いと router test が 5 秒の timeout を越える） | 既存と同じ |
+| shadcn-vue（user menu を DropdownMenu にする） | 同上 | +1.39 kB | +43.76 kB | 7 件の書き直しが要る（項目が `menuitem` になり、閉じている間は描画されない） | 3 点とも解消 |
+
+- 試作前の大きさは CSS 7.19 kB・JS 59.09 kB（gzip 後）。プロフィールの削除モーダルのキーボード操作は、どの候補でも通った。
+- **見た目の差は小さかった**。同じ token（色）・同じ配置にそろえると、差は角の丸みと余白くらいになる。画面の印象を決めるのは色・角の丸み・線の太さの設定なので、素材は依存・大きさ・test への影響で選んだ。
+- daisyUI にした理由: 依存が 1 つで JS が増えない。既存の test がそのまま通る。色・角の丸み・線の太さを theme の変数でまとめて変えられる（付属の theme 4 つを同じ画面に当てて見比べ、`corporate` を選んだ）。
+- shadcn-vue を採らない理由: 開閉を既存の部品に任せるこのアプリでは、依存と JS の増分に見合う利点が無い。開閉部品まで取り込めばキーボード操作の不足は解消するが、同じ不足は既存の `Dropdown` を直せば解消できる。
+- HyperUI を採らない理由: 最も軽いが、例を写すたびに palette を token へ置き換える手作業があり、色や丸みをまとめて変える仕組みが無い。
+- 候補外も確認した: Nuxt UI は無料で保守も活発だが、app 全体を包む部品と独自の色体系・開閉部品を前提にする。PrimeVue 5 は独自ライセンス（無料枠に条件があり license key が要る）。Preline UI・Flowbite・FlyonUI は開閉に素材の JS が要る。Meraki UI はバッジ・空の状態の例が無く、2025-07 から更新が無い。
+
+ユーザーメニューのキーボード操作の不足（素材と関係なく、既存の `Dropdown` にある）: 閉じているとき・開いているときの `aria-expanded` が無い（2 点）、Escape で閉じたときに開いた button へ focus が戻らない。既存画面への適用のときに直す。
+
+適用のときに気を付けること（試作で分かったこと）:
+
+- `@plugin 'daisyui'` の `themes` を使うものだけに絞る。既定のままだと、OS がダークモードの人に `dark` theme が当たる。
+- 入力欄・select・checkbox の見た目は daisyUI の class（`input`・`select`・`checkbox`）が持つため、`@tailwindcss/forms` は読み込まない（package を外すのは承認を得てから）。
+- `select` は daisyUI が `appearance: base-select` を使うため、`block` と併用すると文字が上に寄る（試作では `flex!` を付けた）。
+- `badge-soft` の文字色は基調色そのもので、薄い地の上では読みにくい。濃い token（`primary-700`・`success-700`・`danger-700`）を重ねる。
+- 色の持ち方は適用のときに決める。試作（`proto/m2.5-daisyui`）は、token を元にして daisyUI の theme が token を参照する向きにした（「色は token だけを使う」規約を保てる）。この向きを続ける場合は、token の値と theme の角の丸み・線・影を `corporate` に合わせる。
+
+試作は local の `proto/m2.5-*` branch にある（merge しない）。試作用の画面（`/proto/jobs`）と撮影・キーボード確認の spec は、適用の作業には持ち込まない。
 
 ## 13. 公開前に確認すること
 
