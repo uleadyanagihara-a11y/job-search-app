@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import * as authApi from '@/api/auth';
+import AlertMessage from '@/components/AlertMessage.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
+import MutedText from '@/components/MutedText.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import TextInput from '@/components/TextInput.vue';
 import { useApiForm } from '@/composables/useApiForm';
@@ -29,17 +31,16 @@ async function onSubmit(): Promise<void> {
 
 <template>
     <GuestLayout>
-        <div class="mb-4 text-sm text-fg-muted">
+        <MutedText class="mb-4">
             この操作を続けるには、パスワードを入力してください。
-        </div>
+        </MutedText>
 
-        <p
+        <AlertMessage
             v-if="error"
-            role="alert"
-            class="mb-4 text-sm text-danger-600"
+            class="mb-4"
         >
             {{ error.message }}
-        </p>
+        </AlertMessage>
 
         <form @submit.prevent="onSubmit">
             <div>
@@ -67,14 +68,12 @@ async function onSubmit(): Promise<void> {
                 />
             </div>
 
-            <div class="mt-4 flex flex-wrap justify-end gap-y-2">
-                <PrimaryButton
-                    class="ms-4"
-                    :disabled="processing"
-                >
-                    確認
-                </PrimaryButton>
-            </div>
+            <PrimaryButton
+                class="mt-6 w-full"
+                :disabled="processing"
+            >
+                確認
+            </PrimaryButton>
         </form>
     </GuestLayout>
 </template>

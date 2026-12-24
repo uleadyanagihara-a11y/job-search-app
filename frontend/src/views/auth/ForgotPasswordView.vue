@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import * as authApi from '@/api/auth';
+import AlertMessage from '@/components/AlertMessage.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
+import MutedText from '@/components/MutedText.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import StatusMessage from '@/components/StatusMessage.vue';
 import TextInput from '@/components/TextInput.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 
@@ -27,25 +31,23 @@ async function onSubmit(): Promise<void> {
 
 <template>
     <GuestLayout>
-        <div class="mb-4 text-sm text-fg-muted">
+        <MutedText class="mb-4">
             登録したメールアドレスを入力してください。パスワードを再設定するためのリンクをお送りします。
-        </div>
+        </MutedText>
 
-        <div
+        <StatusMessage
             v-if="status"
-            role="status"
-            class="mb-4 text-sm font-medium text-success-600"
+            class="mb-4"
         >
             {{ status }}
-        </div>
+        </StatusMessage>
 
-        <p
+        <AlertMessage
             v-if="error"
-            role="alert"
-            class="mb-4 text-sm text-danger-600"
+            class="mb-4"
         >
             {{ error.message }}
-        </p>
+        </AlertMessage>
 
         <form @submit.prevent="onSubmit">
             <div>
@@ -73,21 +75,18 @@ async function onSubmit(): Promise<void> {
                 />
             </div>
 
-            <div class="mt-4 flex flex-wrap items-center justify-end gap-y-2">
-                <RouterLink
-                    :to="{ name: 'login' }"
-                    class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
-                    ログインに戻る
-                </RouterLink>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :disabled="processing"
-                >
-                    再設定リンクを送信
-                </PrimaryButton>
-            </div>
+            <PrimaryButton
+                class="mt-6 w-full"
+                :disabled="processing"
+            >
+                再設定リンクを送信
+            </PrimaryButton>
         </form>
+
+        <template #footer>
+            <TextLink :to="{ name: 'login' }">
+                ログインに戻る
+            </TextLink>
+        </template>
     </GuestLayout>
 </template>

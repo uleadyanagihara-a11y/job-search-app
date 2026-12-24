@@ -2,11 +2,13 @@
 import { nextTick, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
 import * as profileApi from '@/api/profile';
+import AlertMessage from '@/components/AlertMessage.vue';
 import DangerButton from '@/components/DangerButton.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import Modal from '@/components/Modal.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
+import SectionHeading from '@/components/SectionHeading.vue';
 import TextInput from '@/components/TextInput.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import { useAuthStore } from '@/stores/auth';
@@ -60,15 +62,10 @@ function closeModal(): void {
         最後の子が閉じた Modal（dialog）だとボタンの下に余白ができる。
     -->
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-fg-strong">
-                アカウントの削除
-            </h2>
-
-            <p class="mt-1 text-sm text-fg-muted">
-                アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。残しておきたい情報は、削除する前に控えておいてください。
-            </p>
-        </header>
+        <SectionHeading
+            title="アカウントの削除"
+            description="アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。残しておきたい情報は、削除する前に控えておいてください。"
+        />
 
         <DangerButton
             class="mt-6"
@@ -88,24 +85,18 @@ function closeModal(): void {
                 class="p-6"
                 @submit.prevent="deleteUser"
             >
-                <h2
-                    id="delete-user-title"
-                    class="text-lg font-medium text-fg-strong"
-                >
-                    アカウントを削除してもよろしいですか？
-                </h2>
+                <SectionHeading
+                    heading-id="delete-user-title"
+                    title="アカウントを削除してもよろしいですか？"
+                    description="アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。削除する場合は、パスワードを入力してください。"
+                />
 
-                <p class="mt-1 text-sm text-fg-muted">
-                    アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。削除する場合は、パスワードを入力してください。
-                </p>
-
-                <p
+                <AlertMessage
                     v-if="error"
-                    role="alert"
-                    class="mt-6 text-sm text-danger-600"
+                    class="mt-6"
                 >
                     {{ error.message }}
-                </p>
+                </AlertMessage>
 
                 <div class="mt-6">
                     <InputLabel

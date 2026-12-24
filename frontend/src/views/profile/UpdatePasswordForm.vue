@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
 import * as profileApi from '@/api/profile';
+import AlertMessage from '@/components/AlertMessage.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import SavedStatus from '@/components/SavedStatus.vue';
+import SectionHeading from '@/components/SectionHeading.vue';
 import TextInput from '@/components/TextInput.vue';
 import { useApiForm } from '@/composables/useApiForm';
 
@@ -42,23 +44,17 @@ async function onSubmit(): Promise<void> {
 
 <template>
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-fg-strong">
-                パスワードの変更
-            </h2>
+        <SectionHeading
+            title="パスワードの変更"
+            description="安全のため、長く推測されにくいパスワードを設定してください。"
+        />
 
-            <p class="mt-1 text-sm text-fg-muted">
-                安全のため、長く推測されにくいパスワードを設定してください。
-            </p>
-        </header>
-
-        <p
+        <AlertMessage
             v-if="error"
-            role="alert"
-            class="mt-6 text-sm text-danger-600"
+            class="mt-6"
         >
             {{ error.message }}
-        </p>
+        </AlertMessage>
 
         <form
             class="mt-6 space-y-6"

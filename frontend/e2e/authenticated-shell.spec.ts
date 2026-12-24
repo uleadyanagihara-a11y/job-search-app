@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { latestMailText, PASSWORD, registerViaApi, uniqueEmail } from './helpers';
+import { E2E_USERS, latestMailText, openAs, PASSWORD, registerViaApi, uniqueEmail } from './helpers';
 
 // ログイン後の共通 layout（Dashboard、navigation、Logout）を Nginx の入口からブラウザで操作する。
 // dashboard は verified 必須のため、登録時のメール認証 URL（§5.4 の callback）を開いて認証済みにする。
@@ -81,4 +81,28 @@ test('メール認証後の dashboard から navigation で移動し、desktop�
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('alert')).toHaveCount(0);
     expect(logoutStatuses.at(-1)).toBe(401);
+});
+
+// user 名の dropdown を keyboard だけで使えること（docs/domain-design.md 12 章「選定の結果」の不足 3 点）。
+// user は E2eSeeder の求職者を使う（register の回数を増やさない）。
+test('user 名の dropdown を keyboard で開閉でき、開閉の状態が伝わり、Escape で開いた button へ focus が戻る', async ({ page }) => {
+    await openAs(page, 'seeker', '/dashboard');
+
+    const trigger = page.getByRole('button', { name: E2E_USERS.seeker.name });
+    const firstItem = page.getByRole('link', { name: 'プロフィール', exact: true });
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(firstItem).toBeVisible();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+
+    await page.keyboard.press('Tab');
+    await expect(firstItem).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(firstItem).toBeHidden();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
 });

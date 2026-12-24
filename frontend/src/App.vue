@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AlertMessage from '@/components/AlertMessage.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useAuthStore } from '@/stores/auth';
 
 // navigation と logout は各 view が使う layout（AuthenticatedLayout / GuestLayout）が持つ。
@@ -10,20 +12,21 @@ function reload(): void {
 </script>
 
 <template>
-    <div
+    <!-- 画面の上端に、端から端まで出す（角の丸みと左右・上の線を外す） -->
+    <AlertMessage
         v-if="auth.loadError.value"
-        role="alert"
-        class="bg-danger-50 px-4 py-3 text-sm text-danger-700"
+        class="rounded-none border-x-0 border-t-0"
     >
-        ログイン状態を確認できませんでした。
-        <button
-            type="button"
-            class="ms-2 underline hover:text-danger-900"
-            @click="reload"
-        >
-            再読み込み
-        </button>
-    </div>
+        <span>
+            ログイン状態を確認できませんでした。
+            <TextLink
+                class="ms-2"
+                @click="reload"
+            >
+                再読み込み
+            </TextLink>
+        </span>
+    </AlertMessage>
 
     <RouterView />
 </template>

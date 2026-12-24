@@ -2,7 +2,11 @@
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import * as authApi from '@/api/auth';
+import AlertMessage from '@/components/AlertMessage.vue';
+import MutedText from '@/components/MutedText.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import StatusMessage from '@/components/StatusMessage.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import { useAuthStore } from '@/stores/auth';
@@ -81,75 +85,70 @@ async function logout(): Promise<void> {
 
 <template>
     <GuestLayout>
-        <p
+        <AlertMessage
             v-if="callbackError && !status"
-            role="alert"
-            class="mb-4 text-sm text-danger-600"
+            class="mb-4"
         >
             {{ callbackError }}
-        </p>
+        </AlertMessage>
 
         <!-- 認証済みでも callback の失敗はここに表示する（guard が dashboard へ送らない）。再送は不要。 -->
         <template v-if="auth.isVerified.value">
-            <div class="mb-4 text-sm text-fg-muted">
-                メールアドレスは確認済みです。
-            </div>
+            <MutedText>メールアドレスは確認済みです。</MutedText>
 
-            <div class="mt-4 flex items-center justify-end">
-                <RouterLink
-                    :to="{ name: 'dashboard' }"
-                    class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
+            <p class="mt-4 text-end">
+                <TextLink :to="{ name: 'dashboard' }">
                     ダッシュボードへ
-                </RouterLink>
-            </div>
+                </TextLink>
+            </p>
         </template>
 
         <template v-else>
-            <div class="mb-4 text-sm text-fg-muted">
+            <MutedText class="mb-4">
                 ご登録ありがとうございます。お送りしたメールのリンクを開いて、メールアドレスを確認してください。メールが届いていない場合は、もう一度お送りします。
-            </div>
+            </MutedText>
 
-            <div
+            <StatusMessage
                 v-if="status"
-                role="status"
-                class="mb-4 text-sm font-medium text-success-600"
+                class="mb-4"
             >
                 {{ status }}
-            </div>
+            </StatusMessage>
 
-            <p
+            <AlertMessage
                 v-if="error"
-                role="alert"
-                class="mb-4 text-sm text-danger-600"
+                class="mb-4"
             >
                 {{ error.message }}
-            </p>
+            </AlertMessage>
 
-            <p
+            <AlertMessage
                 v-if="logoutFailed"
-                role="alert"
-                class="mb-4 text-sm text-danger-600"
+                class="mb-4"
             >
                 ログアウトできませんでした。時間をおいて再度お試しください。
-            </p>
+            </AlertMessage>
 
             <form @submit.prevent="resend">
-                <div class="mt-4 flex flex-wrap items-center justify-between gap-y-2">
-                    <PrimaryButton :disabled="processing">
-                        確認メールを再送信
-                    </PrimaryButton>
-
-                    <button
-                        type="button"
-                        class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                        :disabled="loggingOut"
-                        @click="logout"
-                    >
-                        ログアウト
-                    </button>
-                </div>
+                <PrimaryButton
+                    class="w-full"
+                    :disabled="processing"
+                >
+                    確認メールを再送信
+                </PrimaryButton>
             </form>
+        </template>
+
+        <template
+            v-if="!auth.isVerified.value"
+            #footer
+        >
+            <TextLink
+                :disabled="loggingOut"
+                @click="logout"
+            >
+                ログアウト
+            </TextLink>
         </template>
     </GuestLayout>
 </template>

@@ -2,11 +2,16 @@
 import { computed, ref, useTemplateRef } from 'vue';
 import * as authApi from '@/api/auth';
 import * as profileApi from '@/api/profile';
+import AlertMessage from '@/components/AlertMessage.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
+import MutedText from '@/components/MutedText.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import SavedStatus from '@/components/SavedStatus.vue';
+import SectionHeading from '@/components/SectionHeading.vue';
+import StatusMessage from '@/components/StatusMessage.vue';
 import TextInput from '@/components/TextInput.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import { useAuthStore } from '@/stores/auth';
 import type { User } from '@/types/api';
@@ -78,23 +83,17 @@ const resending = resendForm.processing;
 
 <template>
     <section>
-        <header>
-            <h2 class="text-lg font-medium text-fg-strong">
-                プロフィール情報
-            </h2>
+        <SectionHeading
+            title="プロフィール情報"
+            description="名前とメールアドレスを変更できます。"
+        />
 
-            <p class="mt-1 text-sm text-fg-muted">
-                名前とメールアドレスを変更できます。
-            </p>
-        </header>
-
-        <p
+        <AlertMessage
             v-if="error"
-            role="alert"
-            class="mt-6 text-sm text-danger-600"
+            class="mt-6"
         >
             {{ error.message }}
-        </p>
+        </AlertMessage>
 
         <form
             class="mt-6 space-y-6"
@@ -169,12 +168,12 @@ const resending = resendForm.processing;
                     "
                 />
 
-                <p
+                <MutedText
                     id="profile_current_password-hint"
-                    class="mt-1 text-sm text-fg-muted"
+                    class="mt-1"
                 >
                     メールアドレスを変更するには、現在のパスワードを入力してください。変更すると、これまでのアドレスにお知らせを送ります。
-                </p>
+                </MutedText>
 
                 <InputError
                     id="profile_current_password-error"
@@ -184,34 +183,30 @@ const resending = resendForm.processing;
             </div>
 
             <div v-if="unverified">
-                <p class="mt-2 text-sm text-fg">
+                <MutedText>
                     メールアドレスが確認されていません。
                     <!-- 旧 Link（method="post" as="button"）は API を呼ぶ button にする（§3.3）。 -->
-                    <button
-                        type="button"
-                        class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+                    <TextLink
                         :disabled="resending"
                         @click="resendVerification"
                     >
                         確認メールを再送信する
-                    </button>
-                </p>
+                    </TextLink>
+                </MutedText>
 
-                <div
+                <StatusMessage
                     v-if="verificationStatus"
-                    role="status"
-                    class="mt-2 text-sm font-medium text-success-600"
+                    class="mt-2"
                 >
                     {{ verificationStatus }}
-                </div>
+                </StatusMessage>
 
-                <p
+                <AlertMessage
                     v-if="resendError"
-                    role="alert"
-                    class="mt-2 text-sm text-danger-600"
+                    class="mt-2"
                 >
                     {{ resendError.message }}
-                </p>
+                </AlertMessage>
             </div>
 
             <div class="flex items-center gap-4">

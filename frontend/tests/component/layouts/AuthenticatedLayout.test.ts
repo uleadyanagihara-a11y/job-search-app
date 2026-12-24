@@ -101,6 +101,20 @@ describe('AuthenticatedLayout', () => {
         expect(wrapper.get('#responsive-navigation').isVisible()).toBe(false);
     });
 
+    it('user 名の button が dropdown の開閉を aria-expanded で示し、aria-controls で menu を指す', async () => {
+        const wrapper = mountLayout();
+        const button = wrapper.get('[data-user-menu]');
+        const menu = wrapper.get('[data-dropdown-content]');
+
+        expect(button.attributes()).toMatchObject({ 'aria-expanded': 'false', 'aria-controls': menu.attributes('id') });
+        expect(menu.isVisible()).toBe(false);
+
+        await button.trigger('click');
+
+        expect(button.attributes('aria-expanded')).toBe('true');
+        expect(menu.isVisible()).toBe(true);
+    });
+
     it.each([0, 1])('ログアウト（%i 番目: dropdown / responsive）で logout API を呼び、store を破棄して login へ移動する', async (index) => {
         vi.mocked(authApi.logout).mockResolvedValue();
         const wrapper = mountLayout();

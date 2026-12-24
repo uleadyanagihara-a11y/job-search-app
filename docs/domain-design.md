@@ -240,7 +240,7 @@ MVP 後の優先度は、お気に入り → 担当者の招待画面 → 選考
 | M1.6 | 11/23〜11/27 | 日本語化（「14. 日本語化」）（完了） |
 | M2 | 11/30〜12/11 | 求職者プロフィールの編集画面、複数ロールの E2E helper、M2 の最後に CLAUDE.md のコーディング規約の追記、`users.role`、`companies`・`company_members`・招待（artisan、招待受諾画面）、`seeker_profiles`、最初の Policy、`api.verified` の priority 変更、ロールによる画面の振り分け、`/api/user` への `role` の追加、企業の停止、E2E 用 seeder、開発用 seeder（`DatabaseSeeder`。以降の Milestone で求人・応募・メッセージを足していく）（完了） |
 | — | 12/14〜12/22 | サーバーソフトの更新（Node.js 24.24・nginx 1.30、Redis・PHP・MySQL のパッチ更新。Issue #70・#71・#76・#89・#90。`docs/development.md` 5 節・8 節） |
-| M2.5 | 12/23〜12/25、1/05〜1/08 | デザイン素材の選定（Login と求人一覧の 2 画面で試作して比較。年内。12/23 に daisyUI に決定）と、既存画面への適用（年明け）（「12. デザイン」） |
+| M2.5 | 12/23〜12/24（予定は 12/23〜12/25、1/05〜1/08） | デザイン素材の選定（Login と求人一覧の 2 画面で試作して比較。12/23 に daisyUI に決定）と、既存画面への適用（年明けの予定を前倒しして 12/24 に実施）（「12. デザイン」）（完了） |
 | — | 12/28〜1/04 | 年末年始 |
 | M3 | 1/11〜1/22 | 企業の求人管理と企業情報の編集（API・画面） |
 | M4 | 1/25〜2/05 | 求職者の求人検索・一覧・詳細 |
@@ -327,7 +327,7 @@ M2.5 では daisyUI・shadcn-vue・HyperUI の 3 候補で、ログインと求�
 | 項目 | 内容 |
 | --- | --- |
 | 出典 | https://daisyui.com （npm の `daisyui`） |
-| version | 5.8.3（試作で使った版。適用時に最新の 5 系を確認する） |
+| version | 5.8.3（試作と適用で使った版。適用した 2026-12-24 時点の最新。`package.json` は `^5.8.3`） |
 | ライセンス | MIT |
 | 取り込み方 | Tailwind CSS の plugin（`app.css` の `@plugin 'daisyui'`）。devDependency で、JS は持たない |
 
@@ -352,12 +352,51 @@ M2.5 では daisyUI・shadcn-vue・HyperUI の 3 候補で、ログインと求�
 適用のときに気を付けること（試作で分かったこと）:
 
 - `@plugin 'daisyui'` の `themes` を使うものだけに絞る。既定のままだと、OS がダークモードの人に `dark` theme が当たる。
-- 入力欄・select・checkbox の見た目は daisyUI の class（`input`・`select`・`checkbox`）が持つため、`@tailwindcss/forms` は読み込まない（package を外すのは承認を得てから）。
+- 入力欄・select・checkbox の見た目は daisyUI の class（`input`・`select`・`checkbox`）が持つため、`@tailwindcss/forms` は読み込まない（適用のときに package も外した）。
 - `select` は daisyUI が `appearance: base-select` を使うため、`block` と併用すると文字が上に寄る（試作では `flex!` を付けた）。
 - `badge-soft` の文字色は基調色そのもので、薄い地の上では読みにくい。濃い token（`primary-700`・`success-700`・`danger-700`）を重ねる。
 - 色の持ち方は適用のときに決める。試作（`proto/m2.5-daisyui`）は、token を元にして daisyUI の theme が token を参照する向きにした（「色は token だけを使う」規約を保てる）。この向きを続ける場合は、token の値と theme の角の丸み・線・影を `corporate` に合わせる。
 
 試作は local の `proto/m2.5-*` branch にある（merge しない）。試作用の画面（`/proto/jobs`）と撮影・キーボード確認の spec は、適用の作業には持ち込まない。
+
+### 適用の結果（2026-12-24）
+
+既存の画面すべて（認証の 6 画面・招待受諾・dashboard・profile・求職者プロフィール・404）と、`frontend/src/components/` の部品・2 つの layout に daisyUI を適用した。規約は `.claude/rules/frontend.md` の「見た目」に書いた。
+
+**決定**: 色は、daisyUI の theme を元にして token が theme を参照する向きにする（試作とは逆）。
+
+- `app.css` の `@plugin 'daisyui'` で `corporate` を既定の theme にし、token（`canvas`・`surface`・`fg-*` など）の値は theme の色から `color-mix()` で作る。
+- 理由: 選定のときに見比べた見本（`corporate` をそのまま当てたもの）と同じ色になる。theme を変えれば token も一緒に変わる。
+- 部品・画面は引き続き token だけを使う（daisyUI の色名の utility `bg-base-100`・`text-primary` 等は書かない）。使わなくなった token（`surface-subtle`・`fg`・`fg-faint`・`line-subtle`・`emphasis-hover` など）は消した。
+
+`corporate` から変えた点と、読みやすさの確認（コントラスト比。WCAG の基準は通常の文字で 4.5 以上）:
+
+| 対象 | 値 | 対応 |
+| --- | --- | --- |
+| 主ボタンの白い文字（`primary` の上） | 4.14 → 4.66 | theme の `primary` を `oklch(58% …)` から `oklch(55% …)` へ少し濃くした（変えたのはこの 1 つ） |
+| error の色そのままの文字（白の上） | 2.92 | 文字には使わない。`danger-700`（白の上 5.81、`canvas` の上 4.72）と `danger-900` を使う |
+| success の色そのままの文字（白の上） | 3.30 | 文字には使わない。`success-700`（白の上 9.73）を使う |
+| 説明文 `fg-muted`、非選択の nav `fg-subtle` | 8.86、5.93（`canvas` の上 7.21、4.83） | そのまま使う |
+| link の文字 `primary-700` | 8.48 | 色だけに頼らないよう、下線を常に出す |
+
+適用と合わせて直したこと:
+
+- ユーザーメニュー（`Dropdown`）のキーボード操作の不足 3 点を解消した。trigger の button に `aria-expanded`・`aria-controls` を付け、Escape で閉じたときに開いた button へ focus を戻す。E2E（`authenticated-shell.spec.ts`）で確かめる。
+- 画面ファイルに直接書いていた見た目を部品に寄せた。足した部品は `TextLink`（文中の link。`to` が無ければ button）、`StatusMessage`（結果・案内。`role="status"`）、`SectionHeading`（区画の見出し）。`AlertMessage`・`StatusMessage` は daisyUI の `alert`（薄い地の箱）にした。`Checkbox` は文言を slot で受けて label を持つ。
+- guest の画面（`GuestLayout`）は、画面の見出し（h1）を route の `meta.title` から出し、主ボタンを横幅いっぱいにして、他の画面への link を card の下（`footer` slot）に置く。これまで guest の画面には h1 が無かった。
+- `menu` の選択中の色は、既定では theme の `neutral`（黒）になるため、responsive menu の選択中と同じ色（`primary-50`・`primary-700`）に変えた。
+- 使わなくなった `@tailwindcss/forms` を依存から外した（入力欄・select・checkbox の見た目は daisyUI の class が持つ）。
+
+大きさと test（本番用 build の gzip 後。適用前の `main` と同じ条件で測った）:
+
+| | 適用前 | 適用後 |
+| --- | --- | --- |
+| CSS | 6.85 kB | 12.89 kB（+6.04 kB） |
+| JS | 55.81 kB | 55.75 kB（−0.06 kB） |
+| Vitest | 250 件 | 261 件（既存はそのまま通る。部品と `Dropdown` の 11 件を足した） |
+| E2E | 19 件 | 20 件（既存はそのまま通る。ユーザーメニューのキーボード操作の 1 件を足した） |
+
+見た目は、全画面を desktop（1280px）と mobile（390px）で撮って確かめた（422・alert・メニュー・削除モーダル・keyboard の focus を含む）。撮影の spec は repo に入れていない。
 
 ## 13. 公開前に確認すること
 
