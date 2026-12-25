@@ -4,7 +4,7 @@ defineProps<{ value?: string }>();
 </script>
 
 <template>
-    <label class="block text-sm font-medium text-fg-secondary">
+    <label class="block text-sm font-medium text-fg-strong">
         <span v-if="value">{{ value }}</span>
         <span v-else><slot /></span>
     </label>

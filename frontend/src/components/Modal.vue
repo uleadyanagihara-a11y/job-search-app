@@ -120,7 +120,7 @@ const maxWidthClass = computed(
                 -->
                 <div
                     v-show="show"
-                    class="relative mb-6 transform overflow-hidden rounded-lg bg-surface shadow-xl transition-all sm:mx-auto sm:w-full"
+                    class="relative mb-6 transform overflow-hidden rounded-box bg-surface shadow-xl transition-all sm:mx-auto sm:w-full"
                     :class="maxWidthClass"
                 >
                     <slot v-if="showSlot" />

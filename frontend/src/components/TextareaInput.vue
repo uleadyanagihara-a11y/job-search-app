@@ -6,6 +6,6 @@ const model = defineModel<string>({ required: true });
 <template>
     <textarea
         v-model="model"
-        class="rounded-md border-line-strong shadow-xs focus:border-primary-500 focus:ring-primary-500"
+        class="textarea aria-invalid:textarea-error"
     />
 </template>

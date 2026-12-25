@@ -62,6 +62,19 @@ describe('Checkbox', () => {
 
         expect(wrapper.emitted('update:modelValue')).toEqual([[true]]);
     });
+
+    it('slot の文言と checkbox を 1 つの label で包み、name などの attrs は input に付ける', () => {
+        const wrapper = mount(Checkbox, {
+            props: { modelValue: false },
+            attrs: { name: 'remember' },
+            slots: { default: 'ログインしたままにする' },
+        });
+
+        expect(wrapper.element.tagName).toBe('LABEL');
+        expect(wrapper.text()).toBe('ログインしたままにする');
+        expect(wrapper.get('label input').attributes('name')).toBe('remember');
+        expect(wrapper.attributes('name')).toBeUndefined();
+    });
 });
 
 describe('InputLabel', () => {

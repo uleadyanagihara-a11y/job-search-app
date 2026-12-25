@@ -1,26 +1,28 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router';
 
-// `to` があれば画面遷移の RouterLink、無ければ button（logout 等の API 呼び出し用。§3.3 で link にしない）。
-defineProps<{ to?: RouteLocationRaw }>();
+// Dropdown の項目。`to` があれば画面遷移の RouterLink、無ければ button（logout 等の API 呼び出し用。§3.3 で link にしない）。
+// 見た目は親（Dropdown）の menu が li の子に当てる。li で包むため、属性と event は中の link / button に渡す。
+defineOptions({ inheritAttrs: false });
 
-const classes =
-    'block w-full px-4 py-2 text-start text-sm leading-5 text-fg-secondary transition duration-150 ease-in-out hover:bg-surface-hover focus:bg-surface-hover focus:outline-hidden';
+defineProps<{ to?: RouteLocationRaw }>();
 </script>
 
 <template>
-    <RouterLink
-        v-if="to !== undefined"
-        :to="to"
-        :class="classes"
-    >
-        <slot />
-    </RouterLink>
-    <button
-        v-else
-        type="button"
-        :class="classes"
-    >
-        <slot />
-    </button>
+    <li>
+        <RouterLink
+            v-if="to !== undefined"
+            v-bind="$attrs"
+            :to="to"
+        >
+            <slot />
+        </RouterLink>
+        <button
+            v-else
+            v-bind="$attrs"
+            type="button"
+        >
+            <slot />
+        </button>
+    </li>
 </template>

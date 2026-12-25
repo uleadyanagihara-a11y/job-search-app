@@ -7,7 +7,9 @@ import Checkbox from '@/components/Checkbox.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
+import StatusMessage from '@/components/StatusMessage.vue';
 import TextInput from '@/components/TextInput.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 import { navigateAfterLogin } from '@/router/redirect';
@@ -57,21 +59,20 @@ async function onSubmit(): Promise<void> {
 
 <template>
     <GuestLayout>
-        <div
+        <StatusMessage
             v-if="passwordResetStatus"
-            role="status"
-            class="mb-4 text-sm font-medium text-success-600"
+            class="mb-4"
         >
             {{ passwordResetStatus }}
-        </div>
+        </StatusMessage>
 
-        <div
+        <StatusMessage
             v-if="verificationRequired"
-            role="status"
-            class="mb-4 text-sm font-medium text-fg-muted"
+            tone="neutral"
+            class="mb-4"
         >
             メールアドレスの確認を完了するには、ログインしてください。
-        </div>
+        </StatusMessage>
 
         <AlertMessage
             v-if="companySuspended"
@@ -80,13 +81,12 @@ async function onSubmit(): Promise<void> {
             この企業アカウントは現在利用できません。運営にお問い合わせください。
         </AlertMessage>
 
-        <p
+        <AlertMessage
             v-if="otherError"
-            role="alert"
-            class="mb-4 text-sm text-danger-600"
+            class="mb-4"
         >
             {{ otherError.message }}
-        </p>
+        </AlertMessage>
 
         <form @submit.prevent="onSubmit">
             <div>
@@ -138,40 +138,32 @@ async function onSubmit(): Promise<void> {
                 />
             </div>
 
-            <div class="mt-4 block">
-                <label class="flex items-center">
-                    <Checkbox
-                        v-model="data.remember"
-                        name="remember"
-                    />
-                    <span class="ms-2 text-sm text-fg-muted">ログインしたままにする</span>
-                </label>
-            </div>
-
-            <div class="mt-4 flex flex-wrap items-center justify-end gap-y-2">
-                <RouterLink
-                    :to="{ name: 'password.request' }"
-                    class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                <Checkbox
+                    v-model="data.remember"
+                    name="remember"
                 >
+                    ログインしたままにする
+                </Checkbox>
+
+                <TextLink :to="{ name: 'password.request' }">
                     パスワードをお忘れの方
-                </RouterLink>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :disabled="processing"
-                >
-                    ログイン
-                </PrimaryButton>
+                </TextLink>
             </div>
+
+            <PrimaryButton
+                class="mt-6 w-full"
+                :disabled="processing"
+            >
+                ログイン
+            </PrimaryButton>
         </form>
 
-        <p class="mt-4 text-center text-sm text-fg-muted">
-            <RouterLink
-                :to="{ name: 'register', query: route.query }"
-                class="rounded-md underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-            >
+        <template #footer>
+            はじめての方は
+            <TextLink :to="{ name: 'register', query: route.query }">
                 アカウントを作成
-            </RouterLink>
-        </p>
+            </TextLink>
+        </template>
     </GuestLayout>
 </template>

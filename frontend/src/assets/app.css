@@ -7,7 +7,26 @@
 @source '../../index.html';
 @source '../';
 
-@plugin '@tailwindcss/forms';
+/*
+ * daisyUI（デザイン素材。docs/domain-design.md 12 章）。btn・input・card などの class を足す。JS は持たない。
+ * 入力欄・select・checkbox の見た目も daisyUI の class（input・select・checkbox）が持つ。
+ * theme は corporate だけにする（既定のままだと、OS がダークモードの人に dark theme が当たる）。
+ */
+@plugin 'daisyui' {
+    themes: corporate --default;
+    logs: false;
+}
+
+/*
+ * 付属の theme corporate（青、角の丸み 0.25rem、線 1px、影なし）から変える値だけを書く（他は元の値のまま）。
+ * primary: 元の oklch(58% ...) は白い文字とのコントラスト比が 4.14 で、ボタンの文字（14px）に要る 4.5 に届かないため、
+ * 少し濃くして 4.66 にする。
+ */
+@plugin 'daisyui/theme' {
+    name: 'corporate';
+    default: true;
+    --color-primary: oklch(55% 0.158 241.966);
+}
 
 @theme {
     /*
@@ -20,59 +39,48 @@
 }
 
 /*
- * 色の token（docs/domain-design.md の 12 章）。部品・画面は Tailwind の palette（gray-*・indigo-* 等）を直接使わず、
- * ここで意味の名前を付けた色を使う（bg-surface、text-fg-muted、border-line-strong、ring-primary-500 など）。
- * デザイン素材に差し替えるときは、このブロックの値を書き換える。値は Breeze 由来の見た目（v3 時点）と同じにしてある。
+ * 色の token（docs/domain-design.md の 12 章）。部品・画面は Tailwind の palette（gray-*・indigo-* 等）や
+ * daisyUI の色名（base-*・primary・error 等）を直接使わず、ここで意味の名前を付けた色を使う
+ * （bg-surface、text-fg-muted、border-line など）。
+ * 値は daisyUI の theme の色から作る（theme を変えると token も一緒に変わる）。theme に無い濃淡は色を混ぜて作る。
+ * 文字に使う token は、白（surface）と画面の地（canvas）の上でコントラスト比 4.5 以上になる割合にしてある。
  */
 @theme {
     /* 面: 画面の地、カード・header・dropdown・modal、hover した行、modal の背面 */
-    --color-canvas: var(--color-gray-100);
-    --color-surface: var(--color-white);
-    --color-surface-subtle: var(--color-gray-50);
-    --color-surface-hover: var(--color-gray-100);
-    --color-overlay: var(--color-gray-500);
+    --color-canvas: var(--color-base-200);
+    --color-surface: var(--color-base-100);
+    --color-surface-hover: var(--color-base-200);
+    --color-overlay: color-mix(in oklab, var(--color-base-content) 55%, var(--color-base-100));
 
-    /* 文字: 強い順。strong は見出し・選択中、fg は page 見出し、secondary は label・button、
-       muted は説明文・link、subtle は非選択の nav、faint は icon。on-emphasis は濃い面の上の文字 */
-    --color-fg-strong: var(--color-gray-900);
-    --color-fg: var(--color-gray-800);
-    --color-fg-secondary: var(--color-gray-700);
-    --color-fg-muted: var(--color-gray-600);
-    --color-fg-subtle: var(--color-gray-500);
-    --color-fg-faint: var(--color-gray-400);
-    --color-fg-on-emphasis: var(--color-white);
+    /* 文字: 強い順。strong は見出し・本文・選択中、secondary は label、muted は説明文、
+       subtle は非選択の nav。on-emphasis は濃い面の上の文字 */
+    --color-fg-strong: var(--color-base-content);
+    --color-fg-secondary: color-mix(in oklab, var(--color-base-content) 88%, var(--color-base-100));
+    --color-fg-muted: color-mix(in oklab, var(--color-base-content) 76%, var(--color-base-100));
+    --color-fg-subtle: color-mix(in oklab, var(--color-base-content) 64%, var(--color-base-100));
+    --color-fg-on-emphasis: var(--color-primary-content);
 
-    /* 線: 区切り・既定の border・入力欄の枠 */
-    --color-line-subtle: var(--color-gray-100);
-    --color-line: var(--color-gray-200);
-    --color-line-strong: var(--color-gray-300);
+    /* 線: 区切り・既定の border、hover した nav の下線 */
+    --color-line: var(--color-base-300);
+    --color-line-strong: color-mix(in oklab, var(--color-base-content) 28%, var(--color-base-100));
 
-    /* 濃い面（PrimaryButton） */
-    --color-emphasis: var(--color-gray-800);
-    --color-emphasis-hover: var(--color-gray-700);
-    --color-emphasis-active: var(--color-gray-900);
+    /* 濃い面（logo の地。ボタンは daisyUI の btn-primary が同じ色を使う） */
+    --color-emphasis: var(--color-primary);
 
-    /* primary（ブランド色）: focus の ring・選択中の nav・checkbox */
-    --color-primary-50: var(--color-indigo-50);
-    --color-primary-100: var(--color-indigo-100);
-    --color-primary-400: var(--color-indigo-400);
-    --color-primary-500: var(--color-indigo-500);
-    --color-primary-600: var(--color-indigo-600);
-    --color-primary-700: var(--color-indigo-700);
-    --color-primary-800: var(--color-indigo-800);
+    /* primary（ブランド色）: 50 は選択中の地、400 は選択中の線、700 は link・選択中の文字 */
+    --color-primary-50: color-mix(in oklab, var(--color-primary) 8%, var(--color-base-100));
+    --color-primary-400: color-mix(in oklab, var(--color-primary) 70%, var(--color-base-100));
+    --color-primary-700: color-mix(in oklab, var(--color-primary) 75%, black);
 
-    /* 状態: danger は error・削除、success は完了の通知 */
-    --color-danger-50: var(--color-red-50);
-    --color-danger-500: var(--color-red-500);
-    --color-danger-600: var(--color-red-600);
-    --color-danger-700: var(--color-red-700);
-    --color-danger-900: var(--color-red-900);
-    --color-success-600: var(--color-green-600);
+    /* 状態: danger は error・削除、success は完了の通知。700 は文字、900 は色の付いた地の上の文字 */
+    --color-danger-700: color-mix(in oklab, var(--color-error) 75%, black);
+    --color-danger-900: color-mix(in oklab, var(--color-error) 45%, black);
+    --color-success-700: color-mix(in oklab, var(--color-success) 60%, black);
 }
 
 /*
  * Tailwind CSS 3 と同じ見た目にするための互換 style（移行ツールが追加するものと同じ）。
- * v4 は border の既定色が currentcolor になったため、v3 の既定（gray-200 = line）に戻す。
+ * v4 は border の既定色が currentcolor になったため、色を指定しない border を line にする。
  * 外すときは、border の色に依存している要素へ色の utility を明示する。
  */
 @layer base {
@@ -88,6 +96,13 @@
     button:not(:disabled),
     [role='button']:not(:disabled) {
         cursor: pointer;
+    }
+}
+
+/* 画面の地の色。layout を持たない画面（404）も同じ地になるよう、body に付ける。 */
+@layer base {
+    body {
+        background-color: var(--color-canvas);
     }
 }
 

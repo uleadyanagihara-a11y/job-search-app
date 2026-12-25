@@ -3,7 +3,7 @@
 </script>
 
 <template>
-    <h1 class="text-xl font-semibold leading-tight text-fg">
+    <h1 class="text-lg font-semibold text-fg-strong">
         <slot />
     </h1>
 </template>

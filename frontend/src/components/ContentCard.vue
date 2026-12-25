@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 画面の中の 1 区画。title を渡すと見出し（h2）と説明を付け、section の accessible name にする。
 import { useId } from 'vue';
+import SectionHeading from '@/components/SectionHeading.vue';
 
 defineProps<{ title?: string; description?: string }>();
 
@@ -8,29 +9,24 @@ const headingId = useId();
 </script>
 
 <template>
+    <!--
+        携帯では画面の端まで広げるため、角の丸みを外す（card は常に角を丸める）。
+        余白は card-body ではなく自前で付ける（card-body は中身を flex で縦に並べ、ボタンが横幅いっぱいに伸びる）。
+    -->
     <section
-        class="bg-surface p-4 shadow-sm sm:rounded-lg sm:p-8"
+        class="card bg-surface shadow-sm max-sm:rounded-none"
         :aria-labelledby="title ? headingId : undefined"
     >
-        <header
-            v-if="title"
-            class="mb-6"
-        >
-            <h2
-                :id="headingId"
-                class="text-lg font-medium text-fg-strong"
-            >
-                {{ title }}
-            </h2>
+        <div class="p-4 sm:p-6">
+            <SectionHeading
+                v-if="title"
+                :title="title"
+                :description="description"
+                :heading-id="headingId"
+                class="mb-6"
+            />
 
-            <p
-                v-if="description"
-                class="mt-1 text-sm text-fg-muted"
-            >
-                {{ description }}
-            </p>
-        </header>
-
-        <slot />
+            <slot />
+        </div>
     </section>
 </template>

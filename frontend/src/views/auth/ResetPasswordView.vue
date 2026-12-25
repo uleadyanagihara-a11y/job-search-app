@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router';
 import * as authApi from '@/api/auth';
+import AlertMessage from '@/components/AlertMessage.vue';
 import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import TextInput from '@/components/TextInput.vue';
+import TextLink from '@/components/TextLink.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 
@@ -45,13 +47,12 @@ async function onSubmit(): Promise<void> {
             :message="errors.token"
         />
 
-        <p
+        <AlertMessage
             v-if="error"
-            role="alert"
-            class="mb-4 text-sm text-danger-600"
+            class="mb-4"
         >
             {{ error.message }}
-        </p>
+        </AlertMessage>
 
         <form @submit.prevent="onSubmit">
             <div>
@@ -127,21 +128,18 @@ async function onSubmit(): Promise<void> {
                 />
             </div>
 
-            <div class="mt-4 flex flex-wrap items-center justify-end gap-y-2">
-                <RouterLink
-                    :to="{ name: 'password.request' }"
-                    class="rounded-md text-sm text-fg-muted underline hover:text-fg-strong focus:outline-hidden focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-                >
-                    リンクを再送する
-                </RouterLink>
-
-                <PrimaryButton
-                    class="ms-4"
-                    :disabled="processing"
-                >
-                    パスワードを再設定
-                </PrimaryButton>
-            </div>
+            <PrimaryButton
+                class="mt-6 w-full"
+                :disabled="processing"
+            >
+                パスワードを再設定
+            </PrimaryButton>
         </form>
+
+        <template #footer>
+            <TextLink :to="{ name: 'password.request' }">
+                リンクを再送する
+            </TextLink>
+        </template>
     </GuestLayout>
 </template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import AlertMessage from '@/components/AlertMessage.vue';
 import ApplicationLogo from '@/components/ApplicationLogo.vue';
 import Dropdown from '@/components/Dropdown.vue';
 import DropdownLink from '@/components/DropdownLink.vue';
@@ -61,7 +62,7 @@ async function logout(): Promise<void> {
 
 <template>
     <div class="min-h-screen bg-canvas">
-        <nav class="border-b border-line-subtle bg-surface">
+        <nav class="border-b border-line bg-surface">
             <!-- Primary Navigation Menu -->
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex h-16 justify-between">
@@ -72,7 +73,7 @@ async function logout(): Promise<void> {
                                 :to="{ name: 'dashboard' }"
                                 aria-label="Job Search App"
                             >
-                                <ApplicationLogo class="block h-9 w-auto fill-current text-fg" />
+                                <ApplicationLogo class="block h-9 w-auto fill-current text-fg-strong" />
                             </RouterLink>
                         </div>
 
@@ -99,30 +100,30 @@ async function logout(): Promise<void> {
                                 align="right"
                                 width="48"
                             >
-                                <template #trigger>
-                                    <span class="inline-flex rounded-md">
-                                        <button
-                                            type="button"
-                                            data-user-menu
-                                            class="inline-flex items-center rounded-md border border-transparent bg-surface px-3 py-2 text-sm font-medium leading-4 text-fg-subtle transition duration-150 ease-in-out hover:text-fg-secondary focus:outline-hidden"
-                                        >
-                                            {{ auth.user.value.name }}
+                                <template #trigger="{ open, contentId }">
+                                    <button
+                                        type="button"
+                                        data-user-menu
+                                        class="btn btn-ghost"
+                                        :aria-expanded="open ? 'true' : 'false'"
+                                        :aria-controls="contentId"
+                                    >
+                                        {{ auth.user.value.name }}
 
-                                            <svg
-                                                class="-me-0.5 ms-2 h-4 w-4"
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                viewBox="0 0 20 20"
-                                                fill="currentColor"
-                                                aria-hidden="true"
-                                            >
-                                                <path
-                                                    fill-rule="evenodd"
-                                                    d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                    clip-rule="evenodd"
-                                                />
-                                            </svg>
-                                        </button>
-                                    </span>
+                                        <svg
+                                            class="-me-0.5 h-4 w-4"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            viewBox="0 0 20 20"
+                                            fill="currentColor"
+                                            aria-hidden="true"
+                                        >
+                                            <path
+                                                fill-rule="evenodd"
+                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                                clip-rule="evenodd"
+                                            />
+                                        </svg>
+                                    </button>
                                 </template>
 
                                 <template #content>
@@ -150,7 +151,7 @@ async function logout(): Promise<void> {
                             type="button"
                             aria-controls="responsive-navigation"
                             :aria-expanded="showingNavigationDropdown ? 'true' : 'false'"
-                            class="inline-flex items-center justify-center rounded-md p-2 text-fg-faint transition duration-150 ease-in-out hover:bg-surface-hover hover:text-fg-subtle focus:bg-surface-hover focus:text-fg-subtle focus:outline-hidden"
+                            class="btn btn-square btn-ghost"
                             @click="showingNavigationDropdown = !showingNavigationDropdown"
                         >
                             <span class="sr-only">メニュー</span>
@@ -205,7 +206,7 @@ async function logout(): Promise<void> {
                     class="border-t border-line pb-1 pt-4"
                 >
                     <div class="px-4">
-                        <div class="text-base font-medium text-fg">
+                        <div class="text-base font-medium text-fg-strong">
                             {{ auth.user.value.name }}
                         </div>
                         <div class="text-sm font-medium text-fg-subtle">
@@ -235,18 +236,17 @@ async function logout(): Promise<void> {
 
         <div
             v-if="logoutFailed"
-            role="alert"
-            class="mx-auto max-w-7xl px-4 pt-4 text-sm text-danger-600 sm:px-6 lg:px-8"
+            class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8"
         >
-            ログアウトできませんでした。時間をおいて再度お試しください。
+            <AlertMessage>ログアウトできませんでした。時間をおいて再度お試しください。</AlertMessage>
         </div>
 
         <!-- Page Heading -->
         <header
             v-if="$slots.header"
-            class="bg-surface shadow-sm"
+            class="border-b border-line bg-surface"
         >
-            <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
                 <slot name="header" />
             </div>
         </header>

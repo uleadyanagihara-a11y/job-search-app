@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
+import ContentCard from '@/components/ContentCard.vue';
+import PageHeading from '@/components/PageHeading.vue';
+import StatusMessage from '@/components/StatusMessage.vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 
 const route = useRoute();
@@ -12,26 +15,21 @@ const justVerified = computed(() => route.query.verified === '1');
 <template>
     <AuthenticatedLayout>
         <template #header>
-            <h1 class="text-xl font-semibold leading-tight text-fg">
-                ダッシュボード
-            </h1>
+            <PageHeading>ダッシュボード</PageHeading>
         </template>
 
         <div class="py-12">
             <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <div
+                <StatusMessage
                     v-if="justVerified"
-                    role="status"
-                    class="mb-4 px-4 text-sm font-medium text-success-600 sm:px-0"
+                    class="mx-4 mb-4 sm:mx-0"
                 >
                     メールアドレスの確認が完了しました。
-                </div>
+                </StatusMessage>
 
-                <div class="overflow-hidden bg-surface shadow-xs sm:rounded-lg">
-                    <div class="p-6 text-fg-strong">
-                        ログインしています。
-                    </div>
-                </div>
+                <ContentCard>
+                    ログインしています。
+                </ContentCard>
             </div>
         </div>
     </AuthenticatedLayout>

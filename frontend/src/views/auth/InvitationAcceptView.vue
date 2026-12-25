@@ -220,11 +220,12 @@ async function onSubmit(): Promise<void> {
                     />
                 </div>
 
-                <div class="mt-4 flex justify-end">
-                    <PrimaryButton :disabled="processing">
-                        登録してログイン
-                    </PrimaryButton>
-                </div>
+                <PrimaryButton
+                    class="mt-6 w-full"
+                    :disabled="processing"
+                >
+                    登録してログイン
+                </PrimaryButton>
             </form>
         </template>
     </GuestLayout>

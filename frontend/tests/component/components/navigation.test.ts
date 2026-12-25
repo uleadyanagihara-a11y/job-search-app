@@ -5,6 +5,7 @@ import Dropdown from '@/components/Dropdown.vue';
 import DropdownLink from '@/components/DropdownLink.vue';
 import NavLink from '@/components/NavLink.vue';
 import ResponsiveNavLink from '@/components/ResponsiveNavLink.vue';
+import TextLink from '@/components/TextLink.vue';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 
 let router: Router;
@@ -16,6 +17,7 @@ beforeEach(async () => {
         history: createMemoryHistory(),
         routes: [
             { path: '/', name: 'home', component: Empty },
+            { path: '/login', name: 'login', component: Empty, meta: { title: 'ログイン', access: 'guest' } },
             { path: '/dashboard', name: 'dashboard', component: Empty },
             { path: '/profile', name: 'profile', component: Empty },
         ],
@@ -56,6 +58,7 @@ describe('NavLink', () => {
 describe.each([
     ['DropdownLink', DropdownLink],
     ['ResponsiveNavLink', ResponsiveNavLink],
+    ['TextLink', TextLink],
 ])('%s', (_, component) => {
     it('to があれば link、無ければ type=button の button にする', async () => {
         const link = mount(component, { props: { to: { name: 'profile' } }, global: { plugins: [router] } });
@@ -77,10 +80,13 @@ describe.each([
 });
 
 describe('Dropdown', () => {
+    // trigger の button は、slot の open・contentId を aria-expanded・aria-controls に付ける（AuthenticatedLayout と同じ使い方）。
     function mountDropdown() {
         return mount(Dropdown, {
             slots: {
-                trigger: '<button type="button">Menu</button>',
+                trigger: `<template #trigger="{ open, contentId }">
+                    <button type="button" :aria-expanded="open ? 'true' : 'false'" :aria-controls="contentId">Menu</button>
+                </template>`,
                 content: '<a href="/profile">Profile</a>',
             },
             attachTo: document.body,
@@ -117,6 +123,47 @@ describe('Dropdown', () => {
         await content.get('a').trigger('click');
         expect(content.isVisible()).toBe(false);
     });
+
+    it('trigger slot に開閉の状態と menu の id を渡す', async () => {
+        const wrapper = mountDropdown();
+        const button = wrapper.get('button');
+        const contentId = wrapper.get('[data-dropdown-content]').attributes('id');
+
+        expect(contentId).toBeTruthy();
+        expect(button.attributes()).toMatchObject({ 'aria-expanded': 'false', 'aria-controls': contentId });
+
+        await button.trigger('click');
+        expect(button.attributes('aria-expanded')).toBe('true');
+
+        await button.trigger('click');
+        expect(button.attributes('aria-expanded')).toBe('false');
+    });
+
+    it('Escape で閉じたら、開いた button へ focus を戻す', async () => {
+        const wrapper = mountDropdown();
+        const item = wrapper.get<HTMLAnchorElement>('[data-dropdown-content] a');
+
+        await wrapper.get('button').trigger('click');
+        item.element.focus();
+        expect(document.activeElement).toBe(item.element);
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        await wrapper.vm.$nextTick();
+
+        expect(document.activeElement).toBe(wrapper.get('button').element);
+    });
+
+    it('閉じているときの Escape では focus を動かさない', () => {
+        mountDropdown();
+        const outside = document.createElement('input');
+        document.body.append(outside);
+        outside.focus();
+
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+
+        expect(document.activeElement).toBe(outside);
+        outside.remove();
+    });
 });
 
 describe('GuestLayout', () => {
@@ -129,5 +176,25 @@ describe('GuestLayout', () => {
         expect(wrapper.get('a').attributes()).toMatchObject({ href: '/', 'aria-label': 'Job Search App' });
         expect(wrapper.find('svg').exists()).toBe(true);
         expect(wrapper.text()).toContain('login form');
+    });
+
+    it('route の meta.title を画面の見出し（h1）にする。title の無い route では見出しを出さない', async () => {
+        await router.push('/login');
+
+        expect(mount(GuestLayout, { global: { plugins: [router] } }).get('h1').text()).toBe('ログイン');
+
+        await router.push('/');
+
+        expect(mount(GuestLayout, { global: { plugins: [router] } }).find('h1').exists()).toBe(false);
+    });
+
+    it('footer slot は card の外に表示する', () => {
+        const wrapper = mount(GuestLayout, {
+            slots: { default: '<form>login form</form>', footer: '<a href="/register">アカウントを作成</a>' },
+            global: { plugins: [router] },
+        });
+
+        expect(wrapper.get('a[href="/register"]').text()).toBe('アカウントを作成');
+        expect(wrapper.get('form').element.parentElement?.contains(wrapper.get('a[href="/register"]').element)).toBe(false);
     });
 });

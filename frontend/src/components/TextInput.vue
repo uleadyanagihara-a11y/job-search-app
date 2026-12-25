@@ -19,6 +19,6 @@ defineExpose({ focus: () => input.value?.focus() });
     <input
         ref="input"
         v-model="model"
-        class="rounded-md border-line-strong shadow-xs focus:border-primary-500 focus:ring-primary-500"
+        class="input aria-invalid:input-error"
     >
 </template>

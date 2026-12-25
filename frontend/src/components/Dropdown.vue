@@ -1,20 +1,26 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef } from 'vue';
 
+// 開閉する menu。trigger slot には button を 1 つ渡し、slot の `open`・`contentId` を
+// その button の `aria-expanded`・`aria-controls` に付ける（開閉の状態を支援技術に伝えるため）。
+// 項目は content slot に DropdownLink で渡す。
 const props = withDefaults(
     defineProps<{
         align?: 'left' | 'right' | 'top';
         width?: '48';
-        contentClasses?: string;
     }>(),
-    { align: 'right', width: '48', contentClasses: 'py-1 bg-surface' },
+    { align: 'right', width: '48' },
 );
 
 const open = ref(false);
+const contentId = useId();
+const trigger = useTemplateRef<HTMLElement>('trigger');
 
 function closeOnEscape(event: KeyboardEvent): void {
     if (open.value && event.key === 'Escape') {
         open.value = false;
+        // 閉じた menu の中に focus を残さず、開いた button へ戻す。
+        trigger.value?.querySelector<HTMLElement>('button, a[href]')?.focus();
     }
 }
 
@@ -38,10 +44,14 @@ const alignmentClasses = computed(() => {
 
 <template>
     <div class="relative">
-        <div @click="open = !open">
+        <div
+            ref="trigger"
+            @click="open = !open"
+        >
             <slot
                 name="trigger"
                 :open="open"
+                :content-id="contentId"
             />
         </div>
 
@@ -63,17 +73,20 @@ const alignmentClasses = computed(() => {
         >
             <div
                 v-show="open"
+                :id="contentId"
                 data-dropdown-content
-                class="absolute z-50 mt-2 rounded-md shadow-lg"
+                class="absolute z-50 mt-2 rounded-box border border-line bg-surface shadow-sm"
                 :class="[widthClass, alignmentClasses]"
                 @click="open = false"
             >
-                <div
-                    class="rounded-md ring-1 ring-black/5"
-                    :class="contentClasses"
-                >
+                <!--
+                    daisyUI の menu は ul > li > (a | button) の構造に見た目を当てる。項目（DropdownLink）が li を出す。
+                    今いる画面の項目（aria-current）と押している間の色は、menu の既定（theme の neutral = 黒）ではなく、
+                    responsive menu の選択中と同じ色にする。
+                -->
+                <ul class="menu w-full [--menu-active-bg:var(--color-primary-50)] [--menu-active-fg:var(--color-primary-700)]">
                     <slot name="content" />
-                </div>
+                </ul>
             </div>
         </Transition>
     </div>
