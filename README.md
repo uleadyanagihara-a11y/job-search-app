@@ -51,9 +51,11 @@ docker run --rm \
     -u "$(id -u):$(id -g)" \
     -v "$(pwd):/var/www/html" \
     -w /var/www/html \
-    laravelsail/php85-composer:latest \
+    laravelsail/php84-composer:latest \
     composer install --ignore-platform-reqs
 ```
+
+`laravelsail`のComposer用imageはPHP 8.4までしか配布されていないため（`php85-composer`はありません）、8.4のimageを使います。このimageはSailを取得するためだけに使い、以降のPHPはSailのPHP 8.5のimageで動きます。
 
 `vendor/bin/sail`が存在する場合、この手順は不要です。以降のComposer操作には`./vendor/bin/sail composer ...`を使用します。
 
