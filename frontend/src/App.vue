@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import AlertMessage from '@/components/AlertMessage.vue';
 import TextLink from '@/components/TextLink.vue';
+import ProtoPanel from '@/proto/ProtoPanel.vue';
+import { useProto } from '@/proto/proto';
 import { useAuthStore } from '@/stores/auth';
 
 // navigation と logout は各 view が使う layout（AuthenticatedLayout / GuestLayout）が持つ。
 const auth = useAuthStore();
+// 見本（M2.5b）の切り替えの操作盤。試作専用。
+const { panelVisible } = useProto();
 
 function reload(): void {
     window.location.reload();
@@ -29,4 +33,6 @@ function reload(): void {
     </AlertMessage>
 
     <RouterView />
+
+    <ProtoPanel v-if="panelVisible" />
 </template>

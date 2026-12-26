@@ -9,6 +9,7 @@ import InputLabel from '@/components/InputLabel.vue';
 import Modal from '@/components/Modal.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
 import SectionHeading from '@/components/SectionHeading.vue';
+import SettingsSection from '@/components/SettingsSection.vue';
 import TextInput from '@/components/TextInput.vue';
 import { useApiForm } from '@/composables/useApiForm';
 import { useAuthStore } from '@/stores/auth';
@@ -61,16 +62,11 @@ function closeModal(): void {
         space-y-* は使わない。Tailwind CSS 4 の space-y は「最後以外の子」に margin-bottom を付けるため、
         最後の子が閉じた Modal（dialog）だとボタンの下に余白ができる。
     -->
-    <section>
-        <SectionHeading
-            title="アカウントの削除"
-            description="アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。残しておきたい情報は、削除する前に控えておいてください。"
-        />
-
-        <DangerButton
-            class="mt-6"
-            @click="confirmUserDeletion"
-        >
+    <SettingsSection
+        title="アカウントの削除"
+        description="アカウントを削除すると、すべてのデータが完全に削除され、元に戻せません。残しておきたい情報は、削除する前に控えておいてください。"
+    >
+        <DangerButton @click="confirmUserDeletion">
             アカウントを削除
         </DangerButton>
 
@@ -139,5 +135,5 @@ function closeModal(): void {
                 </div>
             </form>
         </Modal>
-    </section>
+    </SettingsSection>
 </template>

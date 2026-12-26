@@ -6,6 +6,7 @@ import DropdownLink from '@/components/DropdownLink.vue';
 import NavLink from '@/components/NavLink.vue';
 import ResponsiveNavLink from '@/components/ResponsiveNavLink.vue';
 import TextLink from '@/components/TextLink.vue';
+import { APP_NAME, APP_TAGLINE } from '@/constants/app';
 import GuestLayout from '@/layouts/GuestLayout.vue';
 
 let router: Router;
@@ -167,14 +168,16 @@ describe('Dropdown', () => {
 });
 
 describe('GuestLayout', () => {
-    it('logo を home へのリンクにし、slot を card 内に表示する', () => {
+    it('文字ロゴを home へのリンクにし、ひとことの説明と slot を表示する', () => {
         const wrapper = mount(GuestLayout, {
             slots: { default: '<form>login form</form>' },
             global: { plugins: [router] },
         });
+        const logo = wrapper.get('a');
 
-        expect(wrapper.get('a').attributes()).toMatchObject({ href: '/', 'aria-label': 'Job Search App' });
-        expect(wrapper.find('svg').exists()).toBe(true);
+        expect(logo.attributes('href')).toBe('/');
+        expect(logo.text()).toBe(APP_NAME);
+        expect(wrapper.text()).toContain(APP_TAGLINE);
         expect(wrapper.text()).toContain('login form');
     });
 
@@ -188,13 +191,13 @@ describe('GuestLayout', () => {
         expect(mount(GuestLayout, { global: { plugins: [router] } }).find('h1').exists()).toBe(false);
     });
 
-    it('footer slot は card の外に表示する', () => {
+    it('footer slot は form の外に表示する', () => {
         const wrapper = mount(GuestLayout, {
             slots: { default: '<form>login form</form>', footer: '<a href="/register">アカウントを作成</a>' },
             global: { plugins: [router] },
         });
 
         expect(wrapper.get('a[href="/register"]').text()).toBe('アカウントを作成');
-        expect(wrapper.get('form').element.parentElement?.contains(wrapper.get('a[href="/register"]').element)).toBe(false);
+        expect(wrapper.get('form').element.contains(wrapper.get('a[href="/register"]').element)).toBe(false);
     });
 });

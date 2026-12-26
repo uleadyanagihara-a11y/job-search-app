@@ -23,7 +23,10 @@ async function openModal() {
     useAuthStore().setUser(user);
     const mounted = await mountAt(DeleteUserForm, '/profile');
 
-    await mounted.wrapper.get('section > button').trigger('click');
+    // dialog を開く前は、中の「アカウントを削除」（送信）はまだ描画されていない。
+    const open = mounted.wrapper.findAll('button').find((button) => button.text() === 'アカウントを削除');
+
+    await open!.trigger('click');
     await flushPromises();
 
     return mounted;

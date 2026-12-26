@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import * as authApi from '@/api/auth';
 import { ApiError } from '@/api/client';
+import { APP_NAME } from '@/constants/app';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import { useAuthStore } from '@/stores/auth';
 import type { User } from '@/types/api';
@@ -58,9 +59,9 @@ describe('AuthenticatedLayout', () => {
         expect(wrapper.find('header').exists()).toBe(false);
     });
 
-    it('現在の route のダッシュボードの link に aria-current を付け、プロフィールへの link を持つ', () => {
+    it('現在の route のホームの link に aria-current を付け、プロフィールへの link を持つ', () => {
         const wrapper = mountLayout();
-        const dashboardLinks = wrapper.findAll('a').filter((a) => a.text() === 'ダッシュボード');
+        const dashboardLinks = wrapper.findAll('a').filter((a) => a.text() === 'ホーム');
         const profileLinks = wrapper.findAll('a').filter((a) => a.text() === 'プロフィール');
 
         expect(dashboardLinks).toHaveLength(2);
@@ -71,7 +72,8 @@ describe('AuthenticatedLayout', () => {
     it.each(['/dashboard', '/profile'])('%s で desktop と responsive menu に同じ link が同じ順・active 状態で並ぶ', async (path) => {
         await router.push(path);
         const wrapper = mountLayout();
-        const anchors = wrapper.findAll('a').filter((a) => a.attributes('aria-label') !== 'Job Search App');
+        // 文字ロゴ（最初の画面への link）は navigation の項目ではないので除く。
+        const anchors = wrapper.findAll('a').filter((a) => a.text() !== APP_NAME);
         const describeLinks = (links: typeof anchors) =>
             links.map((a) => ({ text: a.text(), href: a.attributes('href'), current: a.attributes('aria-current') }));
 

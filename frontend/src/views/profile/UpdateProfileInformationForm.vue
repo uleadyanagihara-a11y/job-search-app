@@ -8,7 +8,7 @@ import InputLabel from '@/components/InputLabel.vue';
 import MutedText from '@/components/MutedText.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import SavedStatus from '@/components/SavedStatus.vue';
-import SectionHeading from '@/components/SectionHeading.vue';
+import SettingsSection from '@/components/SettingsSection.vue';
 import StatusMessage from '@/components/StatusMessage.vue';
 import TextInput from '@/components/TextInput.vue';
 import TextLink from '@/components/TextLink.vue';
@@ -82,21 +82,19 @@ const resending = resendForm.processing;
 </script>
 
 <template>
-    <section>
-        <SectionHeading
-            title="プロフィール情報"
-            description="名前とメールアドレスを変更できます。"
-        />
-
+    <SettingsSection
+        title="プロフィール情報"
+        description="名前とメールアドレスを変更できます。"
+    >
         <AlertMessage
             v-if="error"
-            class="mt-6"
+            class="mb-6"
         >
             {{ error.message }}
         </AlertMessage>
 
         <form
-            class="mt-6 space-y-6"
+            class="space-y-6"
             @submit.prevent="onSubmit"
         >
             <div>
@@ -217,5 +215,5 @@ const resending = resendForm.processing;
                 <SavedStatus :show="recentlySuccessful" />
             </div>
         </form>
-    </section>
+    </SettingsSection>
 </template>

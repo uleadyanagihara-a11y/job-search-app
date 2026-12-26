@@ -4,12 +4,14 @@ import { computed, onMounted, onUnmounted, ref, useId, useTemplateRef } from 'vu
 // 開閉する menu。trigger slot には button を 1 つ渡し、slot の `open`・`contentId` を
 // その button の `aria-expanded`・`aria-controls` に付ける（開閉の状態を支援技術に伝えるため）。
 // 項目は content slot に DropdownLink で渡す。
+// direction: up は button の上に開く（画面の下端に置く button 用）。width: full は button と同じ幅にする。
 const props = withDefaults(
     defineProps<{
         align?: 'left' | 'right' | 'top';
-        width?: '48';
+        direction?: 'down' | 'up';
+        width?: '48' | 'full';
     }>(),
-    { align: 'right', width: '48' },
+    { align: 'right', direction: 'down', width: '48' },
 );
 
 const open = ref(false);
@@ -27,18 +29,28 @@ function closeOnEscape(event: KeyboardEvent): void {
 onMounted(() => document.addEventListener('keydown', closeOnEscape));
 onUnmounted(() => document.removeEventListener('keydown', closeOnEscape));
 
-const widthClass = computed(() => ({ 48: 'w-48' })[props.width]);
+const widthClass = computed(() => ({ 48: 'w-48', full: 'w-full' })[props.width]);
 
-const alignmentClasses = computed(() => {
-    if (props.align === 'left') {
-        return 'ltr:origin-top-left rtl:origin-top-right inset-s-0';
-    }
+// 開く向きごとの位置と、開く動きの起点（class 名は Tailwind が拾えるよう、組み立てずに書く）。
+const PLACEMENT = {
+    down: {
+        position: 'mt-2',
+        left: 'ltr:origin-top-left rtl:origin-top-right inset-s-0',
+        right: 'ltr:origin-top-right rtl:origin-top-left inset-e-0',
+        top: 'origin-top',
+    },
+    up: {
+        position: 'bottom-full mb-2',
+        left: 'ltr:origin-bottom-left rtl:origin-bottom-right inset-s-0',
+        right: 'ltr:origin-bottom-right rtl:origin-bottom-left inset-e-0',
+        top: 'origin-bottom',
+    },
+} as const;
 
-    if (props.align === 'right') {
-        return 'ltr:origin-top-right rtl:origin-top-left inset-e-0';
-    }
+const placementClasses = computed(() => {
+    const placement = PLACEMENT[props.direction];
 
-    return 'origin-top';
+    return [placement.position, placement[props.align]];
 });
 </script>
 
@@ -75,8 +87,8 @@ const alignmentClasses = computed(() => {
                 v-show="open"
                 :id="contentId"
                 data-dropdown-content
-                class="absolute z-50 mt-2 rounded-box border border-line bg-surface shadow-sm"
-                :class="[widthClass, alignmentClasses]"
+                class="absolute z-50 rounded-box border border-line bg-surface shadow-sm"
+                :class="[widthClass, placementClasses]"
                 @click="open = false"
             >
                 <!--

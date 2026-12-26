@@ -68,7 +68,7 @@ test('未認証の user が確認メールを再送し、password を再確認�
     await page.goto('/verify-email?error=user-mismatch');
     await expect(page).toHaveURL('/verify-email?error=user-mismatch');
     await expect(page.getByRole('alert')).toHaveText('この確認リンクは、ログイン中のアカウントのものではありません。');
-    await expect(page.getByRole('link', { name: 'ダッシュボードへ' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'ホームへ' })).toBeVisible();
 });
 
 // --- server の認証状態が SPA より新しい（docs/domain-api-contract.md M2.2）---

@@ -4,9 +4,11 @@ import { isApiError } from '@/api/client';
 import * as seekerProfileApi from '@/api/seekerProfile';
 import AlertMessage from '@/components/AlertMessage.vue';
 import ContentCard from '@/components/ContentCard.vue';
+import DividedCard from '@/components/DividedCard.vue';
 import MutedText from '@/components/MutedText.vue';
 import PageHeading from '@/components/PageHeading.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
+import SettingsSection from '@/components/SettingsSection.vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 import type { SeekerProfile } from '@/types/api';
 import SeekerProfileForm from '@/views/seeker-profile/SeekerProfileForm.vue';
@@ -40,37 +42,28 @@ onMounted(load);
             <PageHeading>求職者プロフィール</PageHeading>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                <ContentCard v-if="loadError">
-                    <AlertMessage>プロフィールを読み込めませんでした。{{ loadError }}</AlertMessage>
+        <ContentCard v-if="loadError">
+            <AlertMessage>プロフィールを読み込めませんでした。{{ loadError }}</AlertMessage>
 
-                    <SecondaryButton
-                        class="mt-4"
-                        @click="load"
-                    >
-                        再読み込み
-                    </SecondaryButton>
-                </ContentCard>
+            <SecondaryButton
+                class="mt-4"
+                @click="load"
+            >
+                再読み込み
+            </SecondaryButton>
+        </ContentCard>
 
-                <ContentCard
-                    v-else-if="profile"
-                    title="応募に使うプロフィール"
-                    description="応募した企業の担当者が、最新の内容を見ます。メールアドレスなどの連絡先は企業に見せません。"
-                >
-                    <SeekerProfileForm
-                        :profile="profile"
-                        class="max-w-xl"
-                    />
-                </ContentCard>
+        <DividedCard v-else-if="profile">
+            <SettingsSection
+                title="応募に使うプロフィール"
+                description="応募した企業の担当者が、最新の内容を見ます。メールアドレスなどの連絡先は企業に見せません。"
+            >
+                <SeekerProfileForm :profile="profile" />
+            </SettingsSection>
+        </DividedCard>
 
-                <MutedText
-                    v-else
-                    class="px-4 sm:px-0"
-                >
-                    読み込み中…
-                </MutedText>
-            </div>
-        </div>
+        <MutedText v-else>
+            読み込み中…
+        </MutedText>
     </AuthenticatedLayout>
 </template>

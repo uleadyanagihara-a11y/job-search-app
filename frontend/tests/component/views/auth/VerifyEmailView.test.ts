@@ -104,7 +104,7 @@ describe('VerifyEmailView', () => {
 
         expect(wrapper.get('[role="alert"]').text()).toBe('この確認リンクは、ログイン中のアカウントのものではありません。');
         expect(wrapper.find('form').exists()).toBe(false);
-        expect(wrapper.get('a[href="/dashboard"]').text()).toBe('ダッシュボードへ');
+        expect(wrapper.get('a[href="/dashboard"]').text()).toBe('ホームへ');
     });
 
     it('ログアウトは API で logout して login へ進む', async () => {

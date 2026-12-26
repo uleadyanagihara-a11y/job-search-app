@@ -6,7 +6,7 @@ import InputError from '@/components/InputError.vue';
 import InputLabel from '@/components/InputLabel.vue';
 import PrimaryButton from '@/components/PrimaryButton.vue';
 import SavedStatus from '@/components/SavedStatus.vue';
-import SectionHeading from '@/components/SectionHeading.vue';
+import SettingsSection from '@/components/SettingsSection.vue';
 import TextInput from '@/components/TextInput.vue';
 import { useApiForm } from '@/composables/useApiForm';
 
@@ -43,21 +43,19 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-    <section>
-        <SectionHeading
-            title="パスワードの変更"
-            description="安全のため、長く推測されにくいパスワードを設定してください。"
-        />
-
+    <SettingsSection
+        title="パスワードの変更"
+        description="安全のため、長く推測されにくいパスワードを設定してください。"
+    >
         <AlertMessage
             v-if="error"
-            class="mt-6"
+            class="mb-6"
         >
             {{ error.message }}
         </AlertMessage>
 
         <form
-            class="mt-6 space-y-6"
+            class="space-y-6"
             @submit.prevent="onSubmit"
         >
             <div>
@@ -141,5 +139,5 @@ async function onSubmit(): Promise<void> {
                 <SavedStatus :show="recentlySuccessful" />
             </div>
         </form>
-    </section>
+    </SettingsSection>
 </template>

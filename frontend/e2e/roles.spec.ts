@@ -19,10 +19,10 @@ async function apiStatus(page: Page, path: string): Promise<number> {
 test('求職者は nav から求職者プロフィールを開いて保存でき、reload 後も残る', async ({ page }) => {
     await openAs(page, 'seeker', '/dashboard');
 
-    await page.getByRole('link', { name: '求職者プロフィール' }).click();
+    await page.getByRole('link', { name: '求職者プロフィール', exact: true }).click();
     await expect(page).toHaveURL('/seeker-profile');
     await expect(page).toHaveTitle('求職者プロフィール - Job Search App');
-    await expect(page.getByRole('link', { name: '求職者プロフィール' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: '求職者プロフィール', exact: true })).toHaveAttribute('aria-current', 'page');
 
     const prefecture = page.getByLabel('希望勤務地');
     const jobType = page.getByLabel('希望職種');

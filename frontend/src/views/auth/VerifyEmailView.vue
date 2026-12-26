@@ -98,7 +98,7 @@ async function logout(): Promise<void> {
 
             <p class="mt-4 text-end">
                 <TextLink :to="{ name: 'dashboard' }">
-                    ダッシュボードへ
+                    ホームへ
                 </TextLink>
             </p>
         </template>

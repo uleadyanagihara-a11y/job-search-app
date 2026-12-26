@@ -4,6 +4,7 @@ import { isApiError } from '@/api/client';
 import * as profileApi from '@/api/profile';
 import AlertMessage from '@/components/AlertMessage.vue';
 import ContentCard from '@/components/ContentCard.vue';
+import DividedCard from '@/components/DividedCard.vue';
 import MutedText from '@/components/MutedText.vue';
 import PageHeading from '@/components/PageHeading.vue';
 import SecondaryButton from '@/components/SecondaryButton.vue';
@@ -45,45 +46,32 @@ onMounted(load);
             <PageHeading>プロフィール</PageHeading>
         </template>
 
-        <div class="py-12">
-            <div class="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                <ContentCard v-if="loadError">
-                    <AlertMessage>プロフィールを読み込めませんでした。{{ loadError }}</AlertMessage>
+        <ContentCard v-if="loadError">
+            <AlertMessage>プロフィールを読み込めませんでした。{{ loadError }}</AlertMessage>
 
-                    <SecondaryButton
-                        class="mt-4"
-                        @click="load"
-                    >
-                        再読み込み
-                    </SecondaryButton>
-                </ContentCard>
+            <SecondaryButton
+                class="mt-4"
+                @click="load"
+            >
+                再読み込み
+            </SecondaryButton>
+        </ContentCard>
 
-                <template v-else-if="loaded">
-                    <!-- account 削除の直後は auth store の user が null になり、login へ遷移するまで描画しない。
-                         見出しは各 form が持つ（h2）ため、ContentCard には title を渡さない -->
-                    <ContentCard v-if="auth.user.value">
-                        <UpdateProfileInformationForm
-                            :user="auth.user.value"
-                            class="max-w-xl"
-                        />
-                    </ContentCard>
+        <!-- 3 つの区画を 1 枚の card に線で区切って並べる。見出し（h2）と左右の並びは各 form（SettingsSection）が持つ -->
+        <DividedCard v-else-if="loaded">
+            <!-- account 削除の直後は auth store の user が null になり、login へ遷移するまで描画しない。 -->
+            <UpdateProfileInformationForm
+                v-if="auth.user.value"
+                :user="auth.user.value"
+            />
 
-                    <ContentCard>
-                        <UpdatePasswordForm class="max-w-xl" />
-                    </ContentCard>
+            <UpdatePasswordForm />
 
-                    <ContentCard>
-                        <DeleteUserForm class="max-w-xl" />
-                    </ContentCard>
-                </template>
+            <DeleteUserForm />
+        </DividedCard>
 
-                <MutedText
-                    v-else
-                    class="px-4 sm:px-0"
-                >
-                    読み込み中…
-                </MutedText>
-            </div>
-        </div>
+        <MutedText v-else>
+            読み込み中…
+        </MutedText>
     </AuthenticatedLayout>
 </template>

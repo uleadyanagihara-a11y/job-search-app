@@ -9,15 +9,12 @@ const headingId = useId();
 </script>
 
 <template>
-    <!--
-        携帯では画面の端まで広げるため、角の丸みを外す（card は常に角を丸める）。
-        余白は card-body ではなく自前で付ける（card-body は中身を flex で縦に並べ、ボタンが横幅いっぱいに伸びる）。
-    -->
+    <!-- 余白は card-body ではなく自前で付ける（card-body は中身を flex で縦に並べ、ボタンが横幅いっぱいに伸びる）。 -->
     <section
-        class="card bg-surface shadow-sm max-sm:rounded-none"
+        class="card bg-surface shadow-sm"
         :aria-labelledby="title ? headingId : undefined"
     >
-        <div class="p-4 sm:p-6">
+        <div class="p-5 sm:p-8">
             <SectionHeading
                 v-if="title"
                 :title="title"

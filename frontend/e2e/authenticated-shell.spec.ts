@@ -16,16 +16,16 @@ test('メール認証後の dashboard から navigation で移動し、desktop�
 
     await page.goto(verifyUrl!);
     await expect(page).toHaveURL('/dashboard?verified=1');
-    await expect(page).toHaveTitle('ダッシュボード - Job Search App');
-    await expect(page.getByRole('heading', { name: 'ダッシュボード' })).toBeVisible();
+    await expect(page).toHaveTitle('ホーム - Job Search App');
+    await expect(page.getByRole('heading', { name: 'ホーム', exact: true })).toBeVisible();
     await expect(page.getByRole('status')).toHaveText('メールアドレスの確認が完了しました。');
-    await expect(page.getByRole('link', { name: 'ダッシュボード' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: 'ホーム', exact: true })).toHaveAttribute('aria-current', 'page');
 
     // desktop: user 名の dropdown から Profile へ移動し、logo で dashboard へ戻る
     await page.getByRole('button', { name: 'E2E User' }).click();
     await page.getByRole('link', { name: 'プロフィール', exact: true }).click();
     await expect(page).toHaveURL('/profile');
-    await expect(page.getByRole('link', { name: 'ダッシュボード' })).not.toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: 'ホーム', exact: true })).not.toHaveAttribute('aria-current', 'page');
 
     await page.getByRole('link', { name: 'Job Search App' }).click();
     await expect(page).toHaveURL('/dashboard');

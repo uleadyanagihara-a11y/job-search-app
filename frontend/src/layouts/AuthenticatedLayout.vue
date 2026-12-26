@@ -1,259 +1,40 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import AlertMessage from '@/components/AlertMessage.vue';
-import ApplicationLogo from '@/components/ApplicationLogo.vue';
-import Dropdown from '@/components/Dropdown.vue';
-import DropdownLink from '@/components/DropdownLink.vue';
-import NavLink from '@/components/NavLink.vue';
-import ResponsiveNavLink from '@/components/ResponsiveNavLink.vue';
+import { computed } from 'vue';
+import ShellSidebar from '@/layouts/ShellSidebar.vue';
+import ShellTopbar from '@/layouts/ShellTopbar.vue';
+import { useProto } from '@/proto/proto';
 import { useAuthStore } from '@/stores/auth';
-import { navigationItems as allNavigationItems } from '@/layouts/navigation';
 
+// ログイン後の画面の骨組み。画面は header slot に見出し（PageHeading）、default slot に内容を渡す。
+// 幅・左右の余白・見出しと内容の間隔は骨組みが持つ（画面側では付けない）。
+//
+// 見本（M2.5b）: 骨組みを案で切り替える。
+//   a: 上部ヘッダー型（ShellTopbar） / b: サイドバー型（ShellSidebar） / c: ロール別型（求職者は a、企業担当者は b）
 const auth = useAuthStore();
-const route = useRoute();
-const router = useRouter();
+const { skeleton } = useProto();
 
-// navigationItems は上段の navigation（一覧と roles は ./navigation.ts）、settingsItems は user 名の dropdown
-// （responsive では user 情報の下）に並べる。
-const navigationItems = computed(() => {
-    const role = auth.user.value?.role;
+const shell = computed(() => {
+    if (skeleton.value === 'b') {
+        return ShellSidebar;
+    }
 
-    return allNavigationItems.filter((item) => item.roles === undefined || (role !== undefined && item.roles.includes(role)));
+    if (skeleton.value === 'c' && auth.user.value?.role === 'company') {
+        return ShellSidebar;
+    }
+
+    return ShellTopbar;
 });
-const settingsItems = [{ name: 'profile', label: 'プロフィール' }] as const;
-
-function isActive(name: string): boolean {
-    return route.name === name;
-}
-
-const showingNavigationDropdown = ref(false);
-const loggingOut = ref(false);
-const logoutFailed = ref(false);
-
-// 画面遷移したら responsive menu を閉じる（Inertia では page ごとに layout が作り直されていた）。
-watch(
-    () => route.fullPath,
-    () => {
-        showingNavigationDropdown.value = false;
-    },
-);
-
-// logout は link ではなく API 呼び出しの button にする（§3.3）。
-async function logout(): Promise<void> {
-    if (loggingOut.value) {
-        return;
-    }
-
-    loggingOut.value = true;
-    logoutFailed.value = false;
-
-    try {
-        await auth.logout();
-        // home は dashboard への redirect なので、未ログインの行き先である login へ直接送る（§6.1）。
-        await router.push({ name: 'login' });
-    } catch {
-        logoutFailed.value = true;
-    } finally {
-        loggingOut.value = false;
-    }
-}
 </script>
 
 <template>
-    <div class="min-h-screen bg-canvas">
-        <nav class="border-b border-line bg-surface">
-            <!-- Primary Navigation Menu -->
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex h-16 justify-between">
-                    <div class="flex">
-                        <!-- Logo -->
-                        <div class="flex shrink-0 items-center">
-                            <RouterLink
-                                :to="{ name: 'dashboard' }"
-                                aria-label="Job Search App"
-                            >
-                                <ApplicationLogo class="block h-9 w-auto fill-current text-fg-strong" />
-                            </RouterLink>
-                        </div>
-
-                        <!-- Navigation Links -->
-                        <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                            <NavLink
-                                v-for="item in navigationItems"
-                                :key="item.name"
-                                :to="{ name: item.name }"
-                                :active="isActive(item.name)"
-                            >
-                                {{ item.label }}
-                            </NavLink>
-                        </div>
-                    </div>
-
-                    <div
-                        v-if="auth.user.value"
-                        class="hidden sm:ms-6 sm:flex sm:items-center"
-                    >
-                        <!-- Settings Dropdown -->
-                        <div class="relative ms-3">
-                            <Dropdown
-                                align="right"
-                                width="48"
-                            >
-                                <template #trigger="{ open, contentId }">
-                                    <button
-                                        type="button"
-                                        data-user-menu
-                                        class="btn btn-ghost"
-                                        :aria-expanded="open ? 'true' : 'false'"
-                                        :aria-controls="contentId"
-                                    >
-                                        {{ auth.user.value.name }}
-
-                                        <svg
-                                            class="-me-0.5 h-4 w-4"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            viewBox="0 0 20 20"
-                                            fill="currentColor"
-                                            aria-hidden="true"
-                                        >
-                                            <path
-                                                fill-rule="evenodd"
-                                                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                                clip-rule="evenodd"
-                                            />
-                                        </svg>
-                                    </button>
-                                </template>
-
-                                <template #content>
-                                    <DropdownLink
-                                        v-for="item in settingsItems"
-                                        :key="item.name"
-                                        :to="{ name: item.name }"
-                                    >
-                                        {{ item.label }}
-                                    </DropdownLink>
-                                    <DropdownLink
-                                        :disabled="loggingOut"
-                                        @click="logout"
-                                    >
-                                        ログアウト
-                                    </DropdownLink>
-                                </template>
-                            </Dropdown>
-                        </div>
-                    </div>
-
-                    <!-- Hamburger -->
-                    <div class="-me-2 flex items-center sm:hidden">
-                        <button
-                            type="button"
-                            aria-controls="responsive-navigation"
-                            :aria-expanded="showingNavigationDropdown ? 'true' : 'false'"
-                            class="btn btn-square btn-ghost"
-                            @click="showingNavigationDropdown = !showingNavigationDropdown"
-                        >
-                            <span class="sr-only">メニュー</span>
-                            <svg
-                                class="h-6 w-6"
-                                stroke="currentColor"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                aria-hidden="true"
-                            >
-                                <path
-                                    :class="{ hidden: showingNavigationDropdown, 'inline-flex': !showingNavigationDropdown }"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M4 6h16M4 12h16M4 18h16"
-                                />
-                                <path
-                                    :class="{ hidden: !showingNavigationDropdown, 'inline-flex': showingNavigationDropdown }"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M6 18L18 6M6 6l12 12"
-                                />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Responsive Navigation Menu -->
-            <!-- 開閉は v-show（閉じているときは display: none）。sm 以上では常に隠す -->
-            <div
-                v-show="showingNavigationDropdown"
-                id="responsive-navigation"
-                class="sm:hidden"
-            >
-                <div class="space-y-1 pb-3 pt-2">
-                    <ResponsiveNavLink
-                        v-for="item in navigationItems"
-                        :key="item.name"
-                        :to="{ name: item.name }"
-                        :active="isActive(item.name)"
-                    >
-                        {{ item.label }}
-                    </ResponsiveNavLink>
-                </div>
-
-                <!-- Responsive Settings Options -->
-                <div
-                    v-if="auth.user.value"
-                    class="border-t border-line pb-1 pt-4"
-                >
-                    <div class="px-4">
-                        <div class="text-base font-medium text-fg-strong">
-                            {{ auth.user.value.name }}
-                        </div>
-                        <div class="text-sm font-medium text-fg-subtle">
-                            {{ auth.user.value.email }}
-                        </div>
-                    </div>
-
-                    <div class="mt-3 space-y-1">
-                        <ResponsiveNavLink
-                            v-for="item in settingsItems"
-                            :key="item.name"
-                            :to="{ name: item.name }"
-                            :active="isActive(item.name)"
-                        >
-                            {{ item.label }}
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            :disabled="loggingOut"
-                            @click="logout"
-                        >
-                            ログアウト
-                        </ResponsiveNavLink>
-                    </div>
-                </div>
-            </div>
-        </nav>
-
-        <div
-            v-if="logoutFailed"
-            class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8"
-        >
-            <AlertMessage>ログアウトできませんでした。時間をおいて再度お試しください。</AlertMessage>
-        </div>
-
-        <!-- Page Heading -->
-        <header
+    <component :is="shell">
+        <template
             v-if="$slots.header"
-            class="border-b border-line bg-surface"
+            #header
         >
-            <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-                <slot name="header" />
-            </div>
-        </header>
+            <slot name="header" />
+        </template>
 
-        <!-- Page Content -->
-        <main>
-            <slot />
-        </main>
-    </div>
+        <slot />
+    </component>
 </template>

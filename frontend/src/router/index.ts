@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import { APP_NAME } from '@/constants/app';
 import { authGuard } from '@/router/guards';
 import type { Role } from '@/types/api';
 import ConfirmPasswordView from '@/views/auth/ConfirmPasswordView.vue';
@@ -30,8 +31,6 @@ declare module 'vue-router' {
         roles?: readonly Role[];
     }
 }
-
-const APP_NAME = 'Job Search App';
 
 // route 名は旧 Laravel の route 名に揃える。
 // アプリの情報はログイン後にだけ見せる。公開してよいのは認証画面（招待の受諾を含む）と 404 だけで、
@@ -76,7 +75,7 @@ export const routes: RouteRecordRaw[] = [
         path: '/dashboard',
         name: 'dashboard',
         component: DashboardView,
-        meta: { title: 'ダッシュボード', access: 'auth', verified: true },
+        meta: { title: 'ホーム', access: 'auth', verified: true },
     },
     { path: '/profile', name: 'profile', component: ProfileView, meta: { title: 'プロフィール', access: 'auth' } },
     {
