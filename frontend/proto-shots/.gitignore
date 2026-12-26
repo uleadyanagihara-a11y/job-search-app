@@ -1,0 +1,9 @@
+# git に入れるのは、資料（index.html）と、資料が使う画像、作り直し用の report-template.html・build-report.py だけ。
+# 次のものは手元だけに置く。
+
+# build-report.py が出す file の一覧（手元の絶対 path を含む）
+/publish-files.json
+
+# 資料の描画を確かめたときの画像、撮り直しの途中の画像
+/_review/
+/tmp-longname/

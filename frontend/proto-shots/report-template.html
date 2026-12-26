@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画面の骨組み ビフォーアフター</title>
+<meta name="claude:search" content="求人サイトの画面の骨組みを見直す見本 3 案を、今の画面と並べて見比べるビフォーアフターの資料です。ログイン、ログイン後の最初の画面、プロフィールを PC とスマートフォンの画像で比べ、画像を押すと拡大して「今・案 A・案 B」を切り替えられます。比較表、確認した結果、決めることの一覧があります。画面デザインの比較資料、UI の before/after とも呼べます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&amp;display=swap" rel="stylesheet">
+<style>
+:root {
+    /* layout: 文章は 1 列（最大 44em）、画面の比較は 3 列の grid（最大 1240px）。上に目次を固定する。
+       色と角の丸みは、対象のアプリ（daisyUI の corporate）に合わせる。画像の地（灰色）と区別できるよう、紙は白に寄せる。 */
+    --paper: #f8f9fb;
+    --surface: #ffffff;
+    --ink: #181a2a;
+    --ink-2: #4c5266;
+    --ink-3: #6a7085;
+    --line: #dde0e7;
+    --line-strong: #bdc2cd;
+    --accent: #0078c2;
+    --accent-ink: #005b96;
+    --accent-wash: #e8f3fb;
+
+    /* 案ごとの色（札・配置図）。good / caution は長所・短所の印 */
+    --before: #5b6170;
+    --plan-a: #0078c2;
+    --plan-b: #0f7a6c;
+    --plan-c: #9a5b13;
+    --wash-a: #d9ebf8;
+    --wash-b: #d8efea;
+    --wash-c: #f3e6d3;
+    --tag-ink: #ffffff;
+    --good: #1b7a45;
+    --caution: #a1500b;
+    --stage: #eceef2;
+    --phone-frame: #2b2e3d;
+
+    --font-body: Figtree, ui-sans-serif, system-ui, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+    --font-display: Figtree, ui-sans-serif, system-ui, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --radius: 4px;
+    color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --paper: #14161f;
+        --surface: #1c1f2b;
+        --ink: #e9ebf2;
+        --ink-2: #b6bbca;
+        --ink-3: #8f95a8;
+        --line: #2e3242;
+        --line-strong: #484d62;
+        --accent: #4aa8e8;
+        --accent-ink: #84c4f2;
+        --accent-wash: #17293b;
+        --before: #9aa0b2;
+        --plan-a: #4aa8e8;
+        --plan-b: #35b9a6;
+        --plan-c: #dba050;
+        --wash-a: #1b3349;
+        --wash-b: #173a35;
+        --wash-c: #3d2f1a;
+        --tag-ink: #10121a;
+        --good: #5fc98d;
+        --caution: #e6a35c;
+        --stage: #10121a;
+        --phone-frame: #5a5f74;
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --paper: #14161f;
+    --surface: #1c1f2b;
+    --ink: #e9ebf2;
+    --ink-2: #b6bbca;
+    --ink-3: #8f95a8;
+    --line: #2e3242;
+    --line-strong: #484d62;
+    --accent: #4aa8e8;
+    --accent-ink: #84c4f2;
+    --accent-wash: #17293b;
+    --before: #9aa0b2;
+    --plan-a: #4aa8e8;
+    --plan-b: #35b9a6;
+    --plan-c: #dba050;
+    --wash-a: #1b3349;
+    --wash-b: #173a35;
+    --wash-c: #3d2f1a;
+    --tag-ink: #10121a;
+    --good: #5fc98d;
+    --caution: #e6a35c;
+    --stage: #10121a;
+    --phone-frame: #5a5f74;
+    color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 72px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.8;
+    line-break: strict;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+a {
+    color: var(--accent-ink);
+    text-underline-offset: 3px;
+}
+
+:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+}
+
+code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+}
+
+.nb {
+    display: inline-block;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 40px);
+}
+
+/* ---- 冒頭 ---- */
+.masthead {
+    padding: 48px 0 8px;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--accent-ink);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    line-height: 1.35;
+}
+
+h1 {
+    margin: 6px 0 14px;
+    font-size: clamp(1.75rem, 1.15rem + 2.4vw, 2.625rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+}
+
+.lede {
+    max-width: 42em;
+    margin: 0 0 18px;
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.meta li {
+    padding: 1px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+}
+
+/* ---- 目次（上に固定） ---- */
+.toc {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    margin-top: 28px;
+    border-block: 1px solid var(--line);
+    background: var(--paper);
+}
+
+.toc ul {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 6px 0;
+    overflow-x: auto;
+    list-style: none;
+    white-space: nowrap;
+    scrollbar-width: thin;
+}
+
+.toc a {
+    display: block;
+    padding: 4px 10px;
+    border-radius: var(--radius);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    text-decoration: none;
+}
+
+.toc a:hover {
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+}
+
+.toc a[aria-current="true"] {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+/* ---- 節 ---- */
+main > section {
+    padding: 52px 0 12px;
+}
+
+main > section + section {
+    border-top: 1px solid var(--line);
+}
+
+h2 {
+    margin: 0 0 10px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.005em;
+}
+
+h3 {
+    margin: 0 0 6px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+}
+
+h4 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+p {
+    margin: 0 0 14px;
+}
+
+.prose {
+    max-width: 44em;
+}
+
+.prose p,
+p.note {
+    color: var(--ink-2);
+}
+
+p.note {
+    max-width: 44em;
+    font-size: 0.875rem;
+}
+
+ul.plain,
+ol.plain {
+    margin: 0 0 14px;
+    padding-inline-start: 1.3em;
+}
+
+ul.plain li,
+ol.plain li {
+    margin-bottom: 4px;
+}
+
+/* ---- 要点 ---- */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 36px;
+    margin-top: 22px;
+}
+
+.summary > div {
+    padding-top: 14px;
+    border-top: 3px solid var(--ink);
+}
+
+.summary > div.summary__pick {
+    border-top-color: var(--accent);
+}
+
+.summary h3 {
+    font-size: 1rem;
+    margin-bottom: 8px;
+}
+
+.summary ul,
+.summary ol {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+}
+
+.summary li {
+    margin-bottom: 6px;
+}
+
+.summary p {
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    margin-bottom: 8px;
+}
+
+.summary ol + p {
+    margin-top: 12px;
+}
+
+/* ---- 画面の画像 ---- */
+.shots {
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+    gap: 18px 20px;
+    align-items: start;
+    margin: 10px 0 26px;
+}
+
+.shot {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+    margin: 0;
+}
+
+.shot__tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+}
+
+.shot figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.shot__open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    cursor: zoom-in;
+}
+
+.shot__open:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-wash);
+}
+
+.shot__open img {
+    width: 100%;
+}
+
+.shots--sp .shot {
+    justify-items: center;
+}
+
+.shots--sp .shot__tag,
+.shots--sp figcaption {
+    width: 100%;
+    max-width: 250px;
+}
+
+.shots--sp .shot__open {
+    max-width: 250px;
+    border: 3px solid var(--phone-frame);
+    border-radius: 18px;
+}
+
+.shots--hero {
+    position: relative;
+    gap: 18px 44px;
+    margin-top: 26px;
+}
+
+.shots--hero .shot + .shot::before {
+    content: '→';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink-3);
+}
+
+.shots--single {
+    max-width: 760px;
+}
+
+.device {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 0;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+}
+
+.device span {
+    font-weight: 400;
+    color: var(--ink-3);
+}
+
+.device::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 9px;
+    border-radius: var(--radius);
+    background: var(--tag-bg, var(--before));
+    color: var(--tag-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.tag--a {
+    --tag-bg: var(--plan-a);
+}
+
+.tag--b {
+    --tag-bg: var(--plan-b);
+}
+
+.tag--c {
+    --tag-bg: var(--plan-c);
+}
+
+.screen {
+    padding: 30px 0 2px;
+}
+
+.screen + .screen {
+    border-top: 1px dashed var(--line-strong);
+}
+
+.screen > p {
+    max-width: 44em;
+    margin-bottom: 4px;
+    color: var(--ink-2);
+}
+
+.hint {
+    display: inline-block;
+    margin: 4px 0 0;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    background: var(--accent-wash);
+    color: var(--accent-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+/* ---- 表 ---- */
+.table--compare {
+    min-width: 940px;
+}
+
+.table--compare tbody th {
+    width: auto;
+}
+
+.table-wrap {
+    margin: 16px 0 26px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+}
+
+table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+thead th {
+    background: var(--paper);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+tbody th {
+    width: 11.5em;
+    font-weight: 700;
+}
+
+tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+td.before-col,
+th.before-col {
+    color: var(--ink-2);
+}
+
+/* ---- 3 つの案 ---- */
+.plans {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin: 20px 0 26px;
+}
+
+.plan {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    padding: 18px 20px 20px;
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--plan-color);
+    border-radius: 6px;
+    background: var(--surface);
+}
+
+.plan--a {
+    --plan-color: var(--plan-a);
+    --plan-wash: var(--wash-a);
+}
+
+.plan--b {
+    --plan-color: var(--plan-b);
+    --plan-wash: var(--wash-b);
+}
+
+.plan--c {
+    --plan-color: var(--plan-c);
+    --plan-wash: var(--wash-c);
+}
+
+.plan h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+}
+
+.plan p {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--ink-2);
+}
+
+.wire {
+    width: 100%;
+    height: auto;
+}
+
+.w-frame {
+    fill: var(--stage);
+    stroke: var(--line-strong);
+    stroke-width: 1.5;
+}
+
+.w-nav {
+    fill: var(--plan-wash);
+}
+
+.w-mark {
+    fill: var(--plan-color);
+}
+
+.w-item {
+    fill: var(--plan-color);
+    opacity: 0.6;
+}
+
+.w-text {
+    fill: var(--line-strong);
+}
+
+.w-card {
+    fill: var(--surface);
+    stroke: var(--line);
+}
+
+.w-label {
+    fill: var(--ink-2);
+    font-family: var(--font-body);
+    font-size: 9px;
+    font-weight: 600;
+}
+
+.points {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    line-height: 1.65;
+}
+
+.points li {
+    display: grid;
+    grid-template-columns: 1.1em minmax(0, 1fr);
+    gap: 6px;
+}
+
+.points li::before {
+    font-weight: 800;
+}
+
+.points .good::before {
+    content: '＋';
+    color: var(--good);
+}
+
+.points .caution::before {
+    content: '−';
+    color: var(--caution);
+}
+
+/* ---- アプリの見本（文字ロゴ・favicon）。アプリは明るい配色だけなので、ここは theme によらず明るい色で描く ---- */
+.specimens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin: 14px 0 26px;
+}
+
+.specimen {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    min-width: 0;
+    margin: 0;
+}
+
+.specimen figcaption {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+}
+
+.specimen__box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    min-height: 84px;
+    padding: 18px 20px;
+    border: 1px solid #c9cdd6;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #181a2a;
+}
+
+.specimen__box--canvas {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    background: #e8e8e8;
+    text-align: center;
+}
+
+.specimen__box--brand {
+    background: #0078c2;
+    border-color: #0078c2;
+}
+
+.specimen__small {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: #4a4d5c;
+}
+
+.wm {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: Figtree, ui-sans-serif, system-ui, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', Meiryo, sans-serif;
+}
+
+.wm__mark {
+    display: grid;
+    place-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    background: #0078c2;
+    color: #ffffff;
+}
+
+.wm__mark svg {
+    width: 20px;
+    height: 20px;
+}
+
+.wm__text {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+    color: #181a2a;
+}
+
+.wm--lg {
+    gap: 12px;
+}
+
+.wm--lg .wm__mark {
+    width: 40px;
+    height: 40px;
+}
+
+.wm--lg .wm__mark svg {
+    width: 24px;
+    height: 24px;
+}
+
+.wm--lg .wm__text {
+    font-size: 1.5rem;
+}
+
+.wm--inverse .wm__mark {
+    background: #ffffff;
+    color: #005b96;
+}
+
+.wm--inverse .wm__text {
+    color: #ffffff;
+}
+
+.tabmock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 260px;
+    padding: 7px 12px;
+    border: 1px solid #c9cdd6;
+    border-bottom: 0;
+    border-radius: 8px 8px 0 0;
+    background: #f1f2f5;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #181a2a;
+    white-space: nowrap;
+}
+
+.tabmock span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tabmock__none {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid #8a8f9e;
+    border-radius: 50%;
+}
+
+.tabmock svg {
+    flex: none;
+}
+
+.favs {
+    display: flex;
+    align-items: end;
+    gap: 14px;
+}
+
+/* ---- 決めること ---- */
+.decisions {
+    display: grid;
+    gap: 16px;
+    margin: 18px 0 26px;
+    padding: 0;
+    list-style: none;
+    counter-reset: decision;
+}
+
+.decisions > li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 4px 16px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    counter-increment: decision;
+}
+
+.decisions > li::before {
+    content: counter(decision);
+    display: grid;
+    place-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.decisions > li > div {
+    min-width: 0;
+}
+
+.decisions h3 {
+    margin: 3px 0 8px;
+}
+
+.decisions p,
+.decisions ul {
+    max-width: 46em;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+    color: var(--ink-2);
+}
+
+.decisions ul {
+    margin: 0 0 12px;
+    padding-inline-start: 1.25em;
+}
+
+.pick {
+    margin: 0;
+    padding: 12px 16px;
+    border-inline-start: 4px solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--accent-wash);
+    color: var(--ink);
+}
+
+.pick strong {
+    color: var(--accent-ink);
+}
+
+.decisions .pick {
+    color: var(--ink);
+}
+
+.steps {
+    max-width: 44em;
+    margin: 12px 0 18px;
+    padding-inline-start: 1.4em;
+}
+
+.steps li {
+    margin-bottom: 8px;
+}
+
+.foot {
+    margin-top: 28px;
+    padding: 28px 0 56px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    color: var(--ink-3);
+}
+
+/* ---- 拡大表示 ---- */
+dialog.viewer {
+    width: min(96vw, 1360px);
+    max-width: none;
+    max-height: 94dvh;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+dialog.viewer[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+}
+
+dialog.viewer::backdrop {
+    background: rgb(10 12 20 / 0.72);
+}
+
+.viewer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.viewer__title {
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: 0.9375rem;
+    font-weight: 700;
+}
+
+.viewer__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+}
+
+.seg {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+}
+
+.seg button,
+.viewer__close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    padding: 6px 14px;
+    cursor: pointer;
+}
+
+.seg button + button {
+    border-inline-start: 1px solid var(--line-strong);
+}
+
+.seg button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.seg button:focus-visible,
+.viewer__close:focus-visible {
+    outline-offset: -3px;
+}
+
+.viewer__close {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+}
+
+.viewer__stage {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 16px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--stage);
+}
+
+.viewer__stage img {
+    width: 100%;
+    max-width: var(--natural, 1280px);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+}
+
+/* ---- 幅が狭いとき ---- */
+@media (max-width: 900px) {
+    .summary,
+    .plans {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shots--pc {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shots--hero .shot + .shot::before {
+        content: none;
+    }
+}
+
+@media (max-width: 620px) {
+    .shots--sp {
+        gap: 14px 10px;
+    }
+
+    .shots--sp.shots--four {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shots--sp .shot__open {
+        border-width: 2px;
+        border-radius: 12px;
+    }
+
+    .decisions > li {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px;
+    }
+
+    .viewer__hint {
+        display: none;
+    }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+    <div class="wrap">
+        <p class="eyebrow">M2.5b 画面の骨組みの見直し</p>
+        <h1><span class="nb">画面の骨組み</span> <span class="nb">ビフォーアフター</span></h1>
+        <p class="lede">Laravel のひな形（Breeze）から引き継いだ骨組みをやめて、求人サイトとしての画面にするための見本を 3 案作りました。今の画面と並べて、どこがどう変わるかをまとめます。</p>
+        <ul class="meta">
+            <li>2026-12-26 作成</li>
+            <li>見本の段階（main には入れていません）</li>
+            <li>PC 1280px・スマートフォン 390px で撮影</li>
+        </ul>
+
+        <!--@group hero-->
+        <p class="note">ログイン後の最初の画面（求職者・PC）。左が今、右が見直し後の一例です。画像はどれも、押すと拡大して見比べられます。</p>
+    </div>
+</header>
+
+<nav class="toc" aria-label="この資料の目次">
+    <div class="wrap">
+        <ul>
+            <li><a href="#summary">要点</a></li>
+            <li><a href="#common">どの案でも変わること</a></li>
+            <li><a href="#plans">3 つの案</a></li>
+            <li><a href="#screens">画面ごとの比較</a></li>
+            <li><a href="#growth">項目が増えたとき</a></li>
+            <li><a href="#table">比較表</a></li>
+            <li><a href="#checks">確認したこと</a></li>
+            <li><a href="#decisions">決めること</a></li>
+            <li><a href="#try">手元で試す</a></li>
+        </ul>
+    </div>
+</nav>
+
+<main>
+
+<section id="summary">
+    <div class="wrap">
+        <h2>要点</h2>
+        <div class="prose">
+            <p>急ぐときは、この「要点」と「<a href="#plans">3 つの案</a>」「<a href="#decisions">決めること</a>」の 3 か所で足ります。ほかの部分は、詳しく確かめたいときの材料です。</p>
+        </div>
+        <div class="summary">
+            <div>
+                <h3>どの案でも変わること</h3>
+                <ol>
+                    <li>Laravel のロゴをやめ、アプリ名の文字ロゴと favicon にする</li>
+                    <li>見出しの白い帯をやめ、見出しを本文の先頭に置く</li>
+                    <li>ログイン後の最初の画面を、「ログインしています。」からロールごとの案内（ホーム）にする</li>
+                    <li>プロフィールを、3 つの card から「1 枚の card を線で区切る」形にする</li>
+                    <li>login・登録に、サービス名とひとことの説明を出す</li>
+                </ol>
+            </div>
+            <div>
+                <h3>案によって違うこと</h3>
+                <ul>
+                    <li>PC での navigation の位置（上のバーか、左の列か）</li>
+                    <li>login など、ログイン前の画面の配置（中央 1 列か、左右 2 列か）</li>
+                    <li>スマートフォンでは、ログイン後の画面は 3 案ともほぼ同じ（違いはメニューのボタンの位置だけ）</li>
+                </ul>
+            </div>
+            <div class="summary__pick">
+                <h3>決めることと、おすすめ</h3>
+                <ol>
+                    <li>どの案で進めるか → <strong>案 A（上部ヘッダー型）</strong></li>
+                    <li>ログイン前の画面の配置 → <strong>中央 1 列</strong></li>
+                    <li>サービスの表示名 → <strong>今のまま</strong></li>
+                    <li><code>/dashboard</code> の path → <strong>変えない</strong></li>
+                </ol>
+                <p>案 A をおすすめするのは、予定している項目が幅 1024px の画面でも収まり、本文に使える横幅がいちばん広く、layout が 1 つで済むためです。それぞれの理由は「<a href="#decisions">決めること</a>」にあります。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="common">
+    <div class="wrap">
+        <h2>どの案でも変わること</h2>
+        <div class="prose">
+            <p>3 案に共通する変更です。Breeze から残っていたもの（設計書 12 章の表）を、1 つずつ置き換えました。</p>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">対象</th>
+                        <th scope="col">今</th>
+                        <th scope="col">見直し後</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">ロゴ</th>
+                        <td class="before-col">Laravel のロゴ（login などの画面と、navigation の左上）</td>
+                        <td>アプリ名の文字ロゴ。虫眼鏡の印とサービス名で、画像・web フォント・package は足していない</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">favicon</th>
+                        <td class="before-col">なし</td>
+                        <td>文字ロゴと同じ虫眼鏡の印（SVG 1 つ）</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">ページの見出し</th>
+                        <td class="before-col">navigation の下の白い帯の中</td>
+                        <td>本文の先頭。帯は無くす</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">ログイン後の最初の画面</th>
+                        <td class="before-col">「ログインしています。」の 1 行だけ</td>
+                        <td>名前を呼ぶあいさつと、ロールごとの案内 3 つ。もう使えるものはボタン、まだのものは「準備中」と出す</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">最初の画面の名前</th>
+                        <td class="before-col">ダッシュボード</td>
+                        <td>ホーム（path の <code>/dashboard</code> は変えていない）</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">プロフィール、求職者プロフィール</th>
+                        <td class="before-col">項目ごとに card を分けて縦に並べる</td>
+                        <td>1 枚の card を線で区切る。広い画面では、見出しと説明が左、入力欄が右</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">login・登録など</th>
+                        <td class="before-col">ロゴとフォームだけ</td>
+                        <td>サービス名とひとことの説明を出す</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">項目を横に並べる幅</th>
+                        <td class="before-col">幅 640px から</td>
+                        <td>幅 1024px から。それより狭い幅（タブレットなど）では、メニューのボタンにまとめる。項目が増えても収まるようにするため</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">スマートフォンでの card</th>
+                        <td class="before-col">角を落として、画面の幅いっぱいに広げる</td>
+                        <td>角の丸みを残し、左右に余白を取る</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>文字ロゴと favicon</h3>
+        <p class="note">下は画像ではなく、この資料の中で同じ形を描いたものです。色は theme の primary、文字はアプリと同じ指定（英数字は Figtree、日本語は OS の標準フォント）です。</p>
+        <div class="specimens">
+            <figure class="specimen">
+                <div class="specimen__box">
+                    <span class="wm"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">Job Search App</span></span>
+                </div>
+                <figcaption>navigation に置く大きさ</figcaption>
+            </figure>
+            <figure class="specimen">
+                <div class="specimen__box specimen__box--canvas">
+                    <span class="wm wm--lg"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">Job Search App</span></span>
+                    <p class="specimen__small">仕事を探す人と、採用する企業をつなぐ求人サイト</p>
+                </div>
+                <figcaption>login の画面（案 A）。ひとことの説明を添える</figcaption>
+            </figure>
+            <figure class="specimen">
+                <div class="specimen__box specimen__box--brand">
+                    <span class="wm wm--lg wm--inverse"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">Job Search App</span></span>
+                </div>
+                <figcaption>濃い面の上（案 B の login）</figcaption>
+            </figure>
+            <figure class="specimen">
+                <div class="specimen__box">
+                    <div class="favs">
+                        <svg width="16" height="16" viewBox="0 0 32 32" role="img" aria-label="favicon（16px）"><rect width="32" height="32" rx="6" fill="#0078c2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M25 25l-5.6-5.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+                        <svg width="32" height="32" viewBox="0 0 32 32" role="img" aria-label="favicon（32px）"><rect width="32" height="32" rx="6" fill="#0078c2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M25 25l-5.6-5.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+                        <svg width="48" height="48" viewBox="0 0 32 32" role="img" aria-label="favicon（48px）"><rect width="32" height="32" rx="6" fill="#0078c2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M25 25l-5.6-5.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>
+                    </div>
+                    <div>
+                        <div class="tabmock"><span class="tabmock__none" aria-hidden="true"></span><span>ダッシュボード - Job Search App</span></div>
+                        <div class="tabmock"><svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0078c2"/><circle cx="14" cy="14" r="7" fill="none" stroke="#fff" stroke-width="3.2"/><path d="M25 25l-5.6-5.6" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><span>ホーム - Job Search App</span></div>
+                    </div>
+                </div>
+                <figcaption>favicon（16・32・48px）と、ブラウザのタブでの見え方。上が今、下が見直し後</figcaption>
+            </figure>
+        </div>
+
+        <h3>変えていないもの</h3>
+        <ul class="plain prose">
+            <li>API と認可（Policy、route の <code>meta.roles</code>）。画面の path も同じ</li>
+            <li>フォームの項目・validation・送信の動き</li>
+            <li>色の token と theme（<code>corporate</code>）。灰色の地に白い card という組み合わせも残している</li>
+            <li>開閉の部品（<code>Dropdown</code>・<code>Modal</code>）と、navigation の項目を <code>navigation.ts</code> の一覧から描く作り</li>
+        </ul>
+    </div>
+</section>
+
+<section id="plans">
+    <div class="wrap">
+        <h2>3 つの案</h2>
+        <div class="prose">
+            <p>違いは、PC での navigation の位置と、ログイン前の画面の配置です。配置図の色の付いた部分が navigation です。</p>
+        </div>
+
+        <div class="plans">
+            <article class="plan plan--a">
+                <h3><span class="tag tag--a">案 A</span>上部ヘッダー型</h3>
+                <svg class="wire" viewBox="0 0 260 120" role="img" aria-label="案 A の配置図。PC もスマートフォンも、上のバーに navigation がある">
+                    <defs>
+                        <clipPath id="clip-a-pc"><rect x="1" y="8" width="176" height="104" rx="3"/></clipPath>
+                        <clipPath id="clip-a-sp"><rect x="203" y="12" width="52" height="96" rx="6"/></clipPath>
+                    </defs>
+                    <rect class="w-frame" x="1" y="8" width="176" height="104" rx="3"/>
+                    <g clip-path="url(#clip-a-pc)">
+                        <rect class="w-nav" x="1" y="8" width="176" height="17"/>
+                    </g>
+                    <rect class="w-mark" x="9" y="12.5" width="8" height="8" rx="1.5"/>
+                    <rect class="w-item" x="26" y="15" width="18" height="3" rx="1.5"/>
+                    <rect class="w-item" x="50" y="15" width="18" height="3" rx="1.5"/>
+                    <rect class="w-item" x="74" y="15" width="18" height="3" rx="1.5"/>
+                    <rect class="w-item" x="150" y="15" width="18" height="3" rx="1.5"/>
+                    <rect class="w-text" x="14" y="36" width="34" height="5" rx="2.5"/>
+                    <rect class="w-card" x="14" y="50" width="48" height="36" rx="2"/>
+                    <rect class="w-card" x="66" y="50" width="48" height="36" rx="2"/>
+                    <rect class="w-card" x="118" y="50" width="48" height="36" rx="2"/>
+                    <rect class="w-frame" x="203" y="12" width="52" height="96" rx="6"/>
+                    <g clip-path="url(#clip-a-sp)">
+                        <rect class="w-nav" x="203" y="12" width="52" height="15"/>
+                    </g>
+                    <rect class="w-mark" x="209" y="16" width="7" height="7" rx="1.5"/>
+                    <rect class="w-item" x="241" y="16.5" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-item" x="241" y="19.2" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-item" x="241" y="21.9" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-text" x="209" y="35" width="20" height="4" rx="2"/>
+                    <rect class="w-card" x="209" y="45" width="40" height="24" rx="2"/>
+                    <rect class="w-card" x="209" y="73" width="40" height="24" rx="2"/>
+                </svg>
+                <p>上のバーに、文字ロゴ・項目・ユーザーメニューを並べます。今の配置にいちばん近く、変更が小さい案です。ログイン前の画面は中央に 1 列で置きます。</p>
+                <ul class="points">
+                    <li class="good">本文に使える横幅が広い</li>
+                    <li class="good">layout が 1 つで、今の作りに近い</li>
+                    <li class="caution">横に並べられる項目の数に上限がある（幅 1024px で 6 項目まで）</li>
+                </ul>
+            </article>
+
+            <article class="plan plan--b">
+                <h3><span class="tag tag--b">案 B</span>サイドバー型</h3>
+                <svg class="wire" viewBox="0 0 260 120" role="img" aria-label="案 B の配置図。PC は左の列に navigation があり、スマートフォンは上のバーから開く">
+                    <defs>
+                        <clipPath id="clip-b-pc"><rect x="1" y="8" width="176" height="104" rx="3"/></clipPath>
+                        <clipPath id="clip-b-sp"><rect x="203" y="12" width="52" height="96" rx="6"/></clipPath>
+                    </defs>
+                    <rect class="w-frame" x="1" y="8" width="176" height="104" rx="3"/>
+                    <g clip-path="url(#clip-b-pc)">
+                        <rect class="w-nav" x="1" y="8" width="42" height="104"/>
+                    </g>
+                    <rect class="w-mark" x="8" y="14" width="8" height="8" rx="1.5"/>
+                    <rect class="w-item" x="8" y="32" width="26" height="3" rx="1.5"/>
+                    <rect class="w-item" x="8" y="41" width="22" height="3" rx="1.5"/>
+                    <rect class="w-item" x="8" y="50" width="26" height="3" rx="1.5"/>
+                    <rect class="w-item" x="8" y="101" width="22" height="3" rx="1.5"/>
+                    <rect class="w-text" x="54" y="22" width="34" height="5" rx="2.5"/>
+                    <rect class="w-card" x="54" y="36" width="36" height="36" rx="2"/>
+                    <rect class="w-card" x="94" y="36" width="36" height="36" rx="2"/>
+                    <rect class="w-card" x="134" y="36" width="36" height="36" rx="2"/>
+                    <rect class="w-frame" x="203" y="12" width="52" height="96" rx="6"/>
+                    <g clip-path="url(#clip-b-sp)">
+                        <rect class="w-nav" x="203" y="12" width="52" height="15"/>
+                    </g>
+                    <rect class="w-item" x="209" y="16.5" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-item" x="209" y="19.2" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-item" x="209" y="21.9" width="8" height="1.6" rx="0.8"/>
+                    <rect class="w-mark" x="221" y="16" width="7" height="7" rx="1.5"/>
+                    <rect class="w-text" x="209" y="35" width="20" height="4" rx="2"/>
+                    <rect class="w-card" x="209" y="45" width="40" height="24" rx="2"/>
+                    <rect class="w-card" x="209" y="73" width="40" height="24" rx="2"/>
+                </svg>
+                <p>PC では左に縦の navigation（幅 240px）を固定します。上に文字ロゴ、下にユーザーメニュー。スマートフォンでは上のバーから同じ項目を開きます。ログイン前の画面は左右 2 列です。</p>
+                <ul class="points">
+                    <li class="good">項目が増えても縦に伸びるだけで崩れない</li>
+                    <li class="good">求人管理や応募者の一覧など、管理の画面に合う</li>
+                    <li class="caution">本文の横幅が 240px ぶん狭くなる</li>
+                    <li class="caution">求職者には管理画面のように見える</li>
+                </ul>
+            </article>
+
+            <article class="plan plan--c">
+                <h3><span class="tag tag--c">案 C</span>ロール別型</h3>
+                <svg class="wire" viewBox="0 0 260 120" role="img" aria-label="案 C の配置図。求職者は上のバー、企業担当者は左の列に navigation がある">
+                    <defs>
+                        <clipPath id="clip-c-1"><rect x="1" y="6" width="122" height="84" rx="3"/></clipPath>
+                        <clipPath id="clip-c-2"><rect x="137" y="6" width="122" height="84" rx="3"/></clipPath>
+                    </defs>
+                    <rect class="w-frame" x="1" y="6" width="122" height="84" rx="3"/>
+                    <g clip-path="url(#clip-c-1)">
+                        <rect class="w-nav" x="1" y="6" width="122" height="15"/>
+                    </g>
+                    <rect class="w-mark" x="7" y="10" width="7" height="7" rx="1.5"/>
+                    <rect class="w-item" x="21" y="12" width="14" height="3" rx="1.5"/>
+                    <rect class="w-item" x="40" y="12" width="14" height="3" rx="1.5"/>
+                    <rect class="w-item" x="102" y="12" width="14" height="3" rx="1.5"/>
+                    <rect class="w-text" x="10" y="30" width="26" height="4" rx="2"/>
+                    <rect class="w-card" x="10" y="41" width="32" height="28" rx="2"/>
+                    <rect class="w-card" x="46" y="41" width="32" height="28" rx="2"/>
+                    <rect class="w-card" x="82" y="41" width="32" height="28" rx="2"/>
+                    <text class="w-label" x="62" y="108" text-anchor="middle">求職者（案 A と同じ）</text>
+                    <rect class="w-frame" x="137" y="6" width="122" height="84" rx="3"/>
+                    <g clip-path="url(#clip-c-2)">
+                        <rect class="w-nav" x="137" y="6" width="30" height="84"/>
+                    </g>
+                    <rect class="w-mark" x="142" y="11" width="7" height="7" rx="1.5"/>
+                    <rect class="w-item" x="142" y="27" width="19" height="3" rx="1.5"/>
+                    <rect class="w-item" x="142" y="35" width="16" height="3" rx="1.5"/>
+                    <rect class="w-item" x="142" y="80" width="16" height="3" rx="1.5"/>
+                    <rect class="w-text" x="176" y="18" width="26" height="4" rx="2"/>
+                    <rect class="w-card" x="176" y="29" width="24" height="28" rx="2"/>
+                    <rect class="w-card" x="203" y="29" width="24" height="28" rx="2"/>
+                    <rect class="w-card" x="230" y="29" width="24" height="28" rx="2"/>
+                    <text class="w-label" x="198" y="108" text-anchor="middle">企業担当者（案 B と同じ）</text>
+                </svg>
+                <p>求職者には案 A、企業担当者には案 B を出します。ログイン前の画面は案 A と同じです。</p>
+                <ul class="points">
+                    <li class="good">求職者には探す画面、企業担当者には管理の画面と、それぞれに合う</li>
+                    <li class="caution">layout を 2 つ持ち続ける（直すときも test も、両方を見る）</li>
+                </ul>
+            </article>
+        </div>
+
+        <h3>案 C の画面</h3>
+        <p class="note">案 C に固有の画面はありません。次の 3 枚は、案 C に切り替えて撮ったものです（左から、ログイン前・求職者・企業担当者）。</p>
+        <!--@group c-pc-->
+    </div>
+</section>
+
+<section id="screens">
+    <div class="wrap">
+        <h2>画面ごとの比較</h2>
+        <div class="prose">
+            <p>設計書で比べると決めた画面（login、ログイン後の最初の画面、profile）に、登録・求職者プロフィール・メニューを足して並べました。上の段が PC、下の段がスマートフォンです。</p>
+        </div>
+        <p class="hint">画像を押すと拡大します。拡大した画面では「今・案 A・案 B」を同じ位置で切り替えられます（← → キーでも切り替わります）。</p>
+
+        <div class="screen" id="screen-login">
+            <h3>ログイン</h3>
+            <p>ログイン前の画面の骨組みです。フォームの項目と動きは変えていません。</p>
+            <!--@compare login-->
+        </div>
+
+        <div class="screen" id="screen-register">
+            <h3>アカウント登録</h3>
+            <p>登録も login と同じ骨組みになります。パスワードの再設定・招待の受諾など、ほかのログイン前の画面も同じ枠を使います。</p>
+            <!--@compare register-->
+        </div>
+
+        <div class="screen" id="screen-home-seeker">
+            <h3>ログイン後の最初の画面（求職者）</h3>
+            <p>「ログインしています。」をやめ、できることを 3 つ案内します。求人検索（M4）ができたら、この画面は求人検索に置き換える予定です。</p>
+            <!--@compare home-seeker-->
+        </div>
+
+        <div class="screen" id="screen-home-company">
+            <h3>ログイン後の最初の画面（企業担当者）</h3>
+            <p>企業担当者には、求人の作成と応募者の確認を案内します（どちらも準備中）。求人管理（M3）ができたら置き換える予定です。</p>
+            <!--@compare home-company-->
+        </div>
+
+        <div class="screen" id="screen-profile">
+            <h3>プロフィール</h3>
+            <p>3 つの card を、1 枚の card を線で区切る形にまとめました。広い画面では、見出しと説明を左、入力欄を右に置きます。</p>
+            <!--@compare profile-->
+        </div>
+
+        <div class="screen" id="screen-seeker-profile">
+            <h3>求職者プロフィール</h3>
+            <p>プロフィールと同じ形にそろえました。</p>
+            <!--@compare seeker-profile-->
+        </div>
+
+        <div class="screen" id="screen-menu">
+            <h3>メニューを開いたとき（求職者）</h3>
+            <p>PC では名前を押すと「プロフィール・ログアウト」が開きます。スマートフォンでは、メニューのボタンから項目とユーザーの操作をまとめて開きます。</p>
+            <!--@compare menu-seeker-->
+        </div>
+    </div>
+</section>
+
+<section id="growth">
+    <div class="wrap">
+        <h2>項目が増えたとき</h2>
+        <div class="prose">
+            <p>M3〜M5.5 で足す予定の項目を仮に並べて、枠が崩れないかを確かめました。項目の名前は仮で、リンク先の画面はまだありません（見本ではホームへ向けています）。</p>
+            <ul class="plain">
+                <li>求職者（6 項目）: ホーム、求人を探す、応募履歴、メッセージ、履歴書、求職者プロフィール</li>
+                <li>企業担当者（5 項目）: ホーム、求人管理、応募者、メッセージ、企業情報</li>
+            </ul>
+        </div>
+
+        <h3>求職者（6 項目）・PC</h3>
+        <!--@group future-seeker-pc-->
+
+        <h3>幅 1024px（PC で項目を横に並べる、いちばん狭い幅）</h3>
+        <p class="note">案 A は、6 項目でバーがほぼいっぱいになります（余りは約 50px）。7 つ目は入りません。幅 1280px なら、もう 1 項目入ります。案 B は縦に並ぶので余裕がありますが、本文の幅は 704px になります。</p>
+        <!--@group future-seeker-1024-->
+
+        <h3>名前が長いとき（幅 1024px・6 項目）</h3>
+        <p class="note">案 A では、最初の見本で長い名前が項目に重なりました。項目は縮めず、名前のほうを省略して表示するように直してあります。案 B も名前を省略して表示します。</p>
+        <!--@group longname-->
+
+        <h3>企業担当者（5 項目）・PC</h3>
+        <!--@group future-company-pc-->
+
+        <h3>スマートフォン</h3>
+        <p class="note">どちらの案も、メニューの中に縦に並びます。数が増えても崩れません。</p>
+        <!--@group future-sp-->
+
+        <h3>広い画面（幅 1920px）</h3>
+        <p class="note">どの案も本文は中央に寄り、余白は左右に出ます。案 B は、navigation が左端に固定され、残りの中で本文が中央に寄ります。</p>
+        <!--@group wide-->
+    </div>
+</section>
+
+<section id="table">
+    <div class="wrap">
+        <h2>比較表</h2>
+        <div class="table-wrap">
+            <table class="table--compare">
+                <colgroup>
+                    <col style="width: 13%">
+                    <col style="width: 18%">
+                    <col style="width: 23%">
+                    <col style="width: 23%">
+                    <col style="width: 23%">
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th scope="col">観点</th>
+                        <th scope="col" class="before-col">今</th>
+                        <th scope="col"><span class="tag tag--a">案 A</span></th>
+                        <th scope="col"><span class="tag tag--b">案 B</span></th>
+                        <th scope="col"><span class="tag tag--c">案 C</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">PC の navigation</th>
+                        <td class="before-col">上のバーに横並び</td>
+                        <td>上のバーに横並び</td>
+                        <td>左の列に縦並び（幅 240px）</td>
+                        <td>求職者は上、企業担当者は左</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">並べられる項目の数</th>
+                        <td class="before-col">幅 640px から横に並べる作りで、項目が増えると狭い幅で収まらなくなる</td>
+                        <td>横に並べるのは幅 1024px から。1024px で 6 項目まで（予定の最大と同じ）、1280px で 7 項目</td>
+                        <td>縦に並ぶので余裕がある。収まらないぶんは navigation の中で scroll する</td>
+                        <td>求職者は案 A、企業担当者は案 B と同じ</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">本文の横幅（幅 1024px の画面）</th>
+                        <td class="before-col">960px</td>
+                        <td>960px</td>
+                        <td>704px</td>
+                        <td>求職者 960px、企業担当者 704px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">本文の横幅（幅 1280px 以上の画面）</th>
+                        <td class="before-col">1216px</td>
+                        <td>1088px</td>
+                        <td>944px</td>
+                        <td>求職者 1088px、企業担当者 944px</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">スマートフォン</th>
+                        <td class="before-col">上のバーとメニュー。ボタンは右上</td>
+                        <td>上のバーとメニュー。ボタンは右上</td>
+                        <td>上のバーとメニュー。ボタンは左上</td>
+                        <td>ロールごとに案 A・案 B と同じ</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">ログイン前の画面</th>
+                        <td class="before-col">中央 1 列（ロゴとフォームの card）</td>
+                        <td>中央 1 列（文字ロゴ、ひとことの説明、フォームの card）</td>
+                        <td>左右 2 列（左に説明の面、右にフォーム）</td>
+                        <td>案 A と同じ</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">layout の数</th>
+                        <td class="before-col">ログイン後 1、ログイン前 1</td>
+                        <td>ログイン後 1、ログイン前 1</td>
+                        <td>ログイン後 1、ログイン前 1</td>
+                        <td>ログイン後 2、ログイン前 1</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">既存の test の書き直し</th>
+                        <td class="before-col">—</td>
+                        <td>Vitest 11 件、E2E 3 件</td>
+                        <td>Vitest 12 件（E2E は書き直す前の件数を測っていない）</td>
+                        <td>Vitest 11 件（E2E は同左）。適用するときは、2 つの layout それぞれの test が要る</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">向いている画面</th>
+                        <td class="before-col">—</td>
+                        <td>探す・読む画面（求人検索、求人の詳細）</td>
+                        <td>管理する画面（求人管理、応募者の一覧）</td>
+                        <td>両方</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note">本文の横幅は、見本で仮に決めた最大幅（案 A は 1152px、案 B は 1024px の枠から左右の余白を引いた値）によります。適用のときに変えられます。案 B が案 A より狭くなる主な理由は、navigation の 240px です。</p>
+    </div>
+</section>
+
+<section id="checks">
+    <div class="wrap">
+        <h2>確認したこと</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">確認</th>
+                        <th scope="col">結果</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">lint・型検査・build</th>
+                        <td><!--@fact lint--></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Vitest（既存 261 件）</th>
+                        <td>書き直す前に落ちたのは、案 A 11 件、案 B 12 件、案 C 11 件。原因は、文言の変更（ダッシュボード → ホーム）、ロゴの探し方（画像の名前 → 文字）、削除ボタンの探し方（要素の並びに頼っていた）、最初の画面の中身の 4 種類。案 B だけ「リンクは card の外」という前提が 1 件合わなくなる。<br><!--@fact vitest--></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">E2E（既存 20 件）</th>
+                        <td>案 A で、書き直す前に落ちたのは 3 件（文言の変更 2 件、同じ名前のリンクが増えたため指定を厳密にしたもの 1 件）。直したのは 3 ファイルの 7 行。<br><!--@fact e2e--></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">キーボード操作</th>
+                        <td>ユーザーメニュー（開く、Escape で閉じて元のボタンに focus が戻る）と、アカウント削除のモーダル（Escape、focus の移動）は、上の E2E に含まれていて 3 案とも通る。案 B の「上に開くメニュー」も同じ test で通る。</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">大きさ（gzip 後）</th>
+                        <td><!--@fact size--></td>
+                    </tr>
+                    <tr>
+                        <th scope="row">API・認可</th>
+                        <td>変更なし。Laravel 側のファイルには触れていない。</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section id="decisions">
+    <div class="wrap">
+        <h2>決めること</h2>
+        <ol class="decisions">
+            <li>
+                <div>
+                    <h3>どの案で進めるか</h3>
+                    <p class="pick"><strong>おすすめ: 案 A（上部ヘッダー型）</strong></p>
+                    <ul>
+                        <li>予定している項目（求職者 6、企業担当者 5）が、幅 1024px の画面でも上のバーに収まります。案 B の強み（項目が多くても並ぶ）が要る場面は、MVP の範囲にはありません。</li>
+                        <li>本文に使える横幅がいちばん広くなります（幅 1024px の画面で、案 A は 960px、案 B は 704px）。求人の一覧（M3）や応募者の一覧（M5）のような表で効きます。</li>
+                        <li>layout が 1 つで、今の作りにいちばん近く、test の書き直しも少なく済みます。</li>
+                        <li>後から企業担当者だけ案 B に変える（＝案 C にする）こともできます。見本では、項目の一覧と開閉の処理を 2 つの layout で共有しています。MVP の後で企業側の画面が大きく増えるなら、そのときに切り替えるのが無理のない順番です。</li>
+                    </ul>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <h3>ログイン前の画面の配置</h3>
+                    <p>中央 1 列（案 A）か、左右 2 列（案 B）か。ログイン後の案とは別に選べます（例: ログイン後は案 A、login は左右 2 列）。</p>
+                    <p class="pick"><strong>おすすめ: 中央 1 列</strong>。パスワードの再設定や招待の受諾のような小さな画面にも無理なく合い、用意する文言がひとことで済みます。左右 2 列は、ログイン前に見られる画面が login だけの今、サービスの説明を出せる点が長所です。選ぶ場合は、説明の文言（今は仮）を決める必要があります。</p>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <h3>サービスの表示名</h3>
+                    <p>見本は今の「Job Search App」のまま作りました。日本語の名前にする場合の候補を、文字ロゴの形で並べます（どれも仮の案です）。</p>
+                    <div class="specimens">
+                        <figure class="specimen">
+                            <div class="specimen__box">
+                                <span class="wm"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">Job Search App</span></span>
+                            </div>
+                            <figcaption>今のまま</figcaption>
+                        </figure>
+                        <figure class="specimen">
+                            <div class="specimen__box">
+                                <span class="wm"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">ジョブサーチ</span></span>
+                            </div>
+                            <figcaption>今の名前をカタカナにしたもの</figcaption>
+                        </figure>
+                        <figure class="specimen">
+                            <div class="specimen__box">
+                                <span class="wm"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">しごとサーチ</span></span>
+                            </div>
+                            <figcaption>ひらがなで、やわらかい印象</figcaption>
+                        </figure>
+                        <figure class="specimen">
+                            <div class="specimen__box">
+                                <span class="wm"><span class="wm__mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M19.5 19.5l-4.6-4.6"/></svg></span><span class="wm__text">求人サーチ</span></span>
+                            </div>
+                            <figcaption>何のサイトかが、いちばん直接に伝わる</figcaption>
+                        </figure>
+                    </div>
+                    <p class="pick"><strong>おすすめ: 正式な名前が決まるまでは、今のままにする</strong>。名前は 1 か所の定数から文字ロゴ・ページの title に出しているので、後から変えるのは簡単です（合わせて <code>.env.example</code> の <code>APP_NAME</code> と README を直します）。候補はどれも一般的な言葉の組み合わせで、同じ名前のサービスや商標が無いかは確かめられていません。公開する名前にするなら、決める前に確認が要ります。</p>
+                </div>
+            </li>
+            <li>
+                <div>
+                    <h3><code>/dashboard</code> の path</h3>
+                    <p>見本では変えていません。表示の名前だけ「ホーム」にしました。</p>
+                    <p class="pick"><strong>おすすめ: 変えない</strong>。この path は、メール確認の後の送り先、招待を受けた後の送り先、ロールが合わないときの送り先として契約に書いてあります。変えても利用者に見えるのはアドレスだけで、契約・Laravel・SPA・test をそろえて直す手間に見合いません。最初の画面を求人検索（M4）・求人管理（M3）に置き換えるときに、あらためて決めるのがよいと考えます。</p>
+                </div>
+            </li>
+        </ol>
+
+        <h3>見本で仮に決めたこと</h3>
+        <p class="note">次の点は、見本を作るために仮に決めました。違う考えがあれば教えてください。</p>
+        <ul class="plain prose">
+            <li>最初の画面の名前は「ホーム」（今は「ダッシュボード」）</li>
+            <li>灰色の地に白い card という組み合わせは残した。変えるのは色の token の話で、骨組みとは別に決められる</li>
+            <li>本文の最大幅（案 A は 1152px、案 B は 1024px の枠）</li>
+            <li>案内・説明の文言、ひとことの説明「仕事を探す人と、採用する企業をつなぐ求人サイト」、項目の名前は、すべて仮</li>
+        </ul>
+
+        <h3>決まった後の進め方</h3>
+        <ol class="plain prose">
+            <li>選んだ案だけを残して、切り替えの仕組みと使わない layout を外す</li>
+            <li>既存の全画面（認証の 6 画面、招待の受諾、404 を含む）に適用する</li>
+            <li>適用の前後を全画面で撮って見比べる（M2.5 のときと同じ）</li>
+            <li>設計書の 12 章と、SPA の規約に結果を書く</li>
+        </ol>
+    </div>
+</section>
+
+<section id="try">
+    <div class="wrap">
+        <h2>手元で試す</h2>
+        <div class="prose">
+            <p>見本は 1 つの branch に入っていて、画面の右下の操作盤で案を切り替えられます。</p>
+        </div>
+        <ol class="steps">
+            <li>branch を <code>proto/m2.5b-skeletons</code> にしたまま、開発用の container を起動する</li>
+            <li>ブラウザで <code>http://localhost:8080</code> を開く</li>
+            <li>右下の「見本の切り替え」で、案 A・B・C と「今の項目／項目が増えたとき」を選ぶ（選んだ内容はブラウザに残ります）</li>
+            <li>開発用データの求職者と企業担当者で、それぞれログインして見比べる</li>
+        </ol>
+        <!--@group panel-->
+        <p class="note">この branch では「今」の画面は見られません（<code>main</code> に切り替えると見られます）。操作盤は見本のためのもので、適用するときに外します。</p>
+
+        <h3>別の PC で見るとき</h3>
+        <ol class="steps">
+            <li><code>git fetch</code> の後に <code>git switch proto/m2.5b-skeletons</code> で、見本の branch に切り替える</li>
+            <li>この資料は、<code>frontend/proto-shots/index.html</code> をブラウザで開く（開発環境が無くても見られます）</li>
+            <li>見本を動かすときは、開発用の container を起動し、<code>docker compose restart frontend</code> を実行してから <code>http://localhost:8080</code> を開く（branch を切り替えた後は、再起動が要ります）</li>
+        </ol>
+
+        <h3>この資料の画像について</h3>
+        <ul class="plain prose">
+            <li>「今」は <code>main</code> を build したもの、案 A〜C は見本の branch を、同じ条件で撮りました（Chromium、PC は 1280×800、スマートフォンは 390×844、2 倍の解像度）。</li>
+            <li>撮影した環境（Linux）にはヒラギノが無いため、日本語は Noto Sans CJK JP で表示されています。Mac で見ると、字の形が少し違います。</li>
+            <li>画面に出ている名前（求職 太郎、採用 花子）とメールアドレスは、見本用のものです。</li>
+            <li>見本とこの資料は、<code>main</code> には入れていません。branch <code>proto/m2.5b-skeletons</code> にあります。</li>
+        </ul>
+    </div>
+</section>
+
+</main>
+
+<footer class="foot">
+    <div class="wrap">M2.5b 画面の骨組みの見直し ／ 見本の比較資料 ／ 2026-12-26</div>
+</footer>
+
+<dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer__bar">
+        <h2 class="viewer__title" id="viewer-title"></h2>
+        <p class="viewer__hint">← → で切り替え</p>
+        <div class="seg" role="group" aria-label="表示する画面"></div>
+        <button type="button" class="viewer__close">閉じる</button>
+    </div>
+    <div class="viewer__stage" tabindex="0">
+        <img src="" alt="">
+    </div>
+</dialog>
+
+<script>
+// 画像を押すと拡大表示する。同じ組（data-group）の画像を、同じ位置のまま切り替えて見比べられる。
+(function () {
+    var viewer = document.getElementById('viewer');
+    var stage = viewer.querySelector('.viewer__stage');
+    var image = stage.querySelector('img');
+    var title = document.getElementById('viewer-title');
+    var seg = viewer.querySelector('.seg');
+    var hint = viewer.querySelector('.viewer__hint');
+    var group = [];
+    var index = 0;
+
+    function show(next) {
+        index = (next + group.length) % group.length;
+
+        var source = group[index].querySelector('img');
+
+        image.src = source.getAttribute('src');
+        image.alt = source.alt;
+        image.style.setProperty('--natural', group[index].dataset.w + 'px');
+
+        Array.prototype.forEach.call(seg.children, function (button, position) {
+            button.setAttribute('aria-pressed', position === index ? 'true' : 'false');
+        });
+    }
+
+    // 選んでいる画面の button に focus を置く（押されている button と focus の位置がずれないようにする）。
+    function focusPressed() {
+        if (group.length > 1 && seg.children[index]) {
+            seg.children[index].focus({ preventScroll: true });
+        }
+    }
+
+    document.addEventListener('click', function (event) {
+        var opener = event.target.closest('.shot__open');
+
+        if (!opener) {
+            return;
+        }
+
+        group = Array.prototype.slice.call(document.querySelectorAll('.shot__open[data-group="' + opener.dataset.group + '"]'));
+        title.textContent = opener.dataset.title;
+        seg.textContent = '';
+        seg.hidden = group.length < 2;
+        hint.hidden = group.length < 2;
+
+        group.forEach(function (member, position) {
+            var button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = member.dataset.label;
+            button.addEventListener('click', function () {
+                show(position);
+            });
+            seg.appendChild(button);
+        });
+
+        show(group.indexOf(opener));
+        stage.scrollTop = 0;
+
+        if (typeof viewer.showModal === 'function') {
+            viewer.showModal();
+        } else {
+            viewer.setAttribute('open', '');
+        }
+
+        focusPressed();
+    });
+
+    viewer.addEventListener('keydown', function (event) {
+        if (group.length < 2 || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) {
+            return;
+        }
+
+        event.preventDefault();
+        show(index + (event.key === 'ArrowRight' ? 1 : -1));
+        focusPressed();
+    });
+
+    // 画像の外（背景）を押したら閉じる。
+    viewer.addEventListener('click', function (event) {
+        if (event.target === viewer) {
+            viewer.close();
+        }
+    });
+
+    viewer.querySelector('.viewer__close').addEventListener('click', function () {
+        if (typeof viewer.close === 'function') {
+            viewer.close();
+        } else {
+            viewer.removeAttribute('open');
+        }
+    });
+})();
+
+// 目次: 今見ている節に印を付ける。
+(function () {
+    if (!('IntersectionObserver' in window)) {
+        return;
+    }
+
+    var links = {};
+
+    Array.prototype.forEach.call(document.querySelectorAll('.toc a'), function (link) {
+        links[link.getAttribute('href').slice(1)] = link;
+    });
+
+    var observer = new IntersectionObserver(
+        function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) {
+                    return;
+                }
+
+                Object.keys(links).forEach(function (id) {
+                    if (id === entry.target.id) {
+                        links[id].setAttribute('aria-current', 'true');
+                    } else {
+                        links[id].removeAttribute('aria-current');
+                    }
+                });
+            });
+        },
+        { rootMargin: '-20% 0px -70% 0px' },
+    );
+
+    Array.prototype.forEach.call(document.querySelectorAll('main > section[id]'), function (section) {
+        observer.observe(section);
+    });
+})();
+</script>
+</body>
+</html>
